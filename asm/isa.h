@@ -584,7 +584,7 @@ struct Mov : Opcode {
 
 struct MovI : Opcode {
   size_t dst;
-  int64_t src;
+  uint64_t src;
 
   MovI(size_t dst, int64_t src)
       : Opcode(OpcodeType::OpMovI, "movi"), dst(dst), src(src) {}

@@ -5,6 +5,7 @@
 #include <print>
 #include <vector>
 
+#include "bytecodegen.h"
 #include "interpreter.h"
 #include "parser.h"
 #include "typechecker.h"
@@ -24,8 +25,11 @@ int main(int argc, char* argv[]) {
       return EXIT_FAILURE;
     }
 
-    Interpreter interpreter;
-    interpreter.interpret(*res);
+    // Interpreter interpreter;
+    // interpreter.interpret(*res);
+
+    BytecodeGenerator bcgen;
+    auto bytecode = bcgen.generate(*res);
 
   } catch (const std::exception& err) {
     std::println(stderr, "{}", err.what());
