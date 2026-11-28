@@ -13,20 +13,6 @@
 #include "ast.h"
 #include "error.h"
 
-enum class Derived : std::size_t {
-  Int,
-  Uint,
-  Float,
-  Bool,
-  Skib,
-  FloatArray,
-  UintArray,
-  IntArray,
-  BoolArray,
-  AnyArray,
-  Error,
-};
-
 inline std::string_view derivedToString(Derived derived) {
   switch (derived) {
     case Derived::Int:
@@ -498,6 +484,7 @@ class TypeChecker {
                              derivedToString(rhs)));
         return Derived::Error;
       }
+      rhsNode.resolvedType = *commonType(lhs, rhs);
       lhs = Derived::Bool;
     }
     return Derived::Bool;
@@ -509,6 +496,7 @@ class TypeChecker {
       Derived rhs = (*this)(rhsNode.rhs);
       lhs = checkIntegralBinary(lhs, rhs, "Shift", rhsNode.pos);
       if (lhs == Derived::Error) return Derived::Error;
+      rhsNode.resolvedType = lhs;
     }
     return lhs;
   }
@@ -561,6 +549,7 @@ class TypeChecker {
         }
         lhs = *commonType(lhs, rhs);
       }
+      rhsNode.resolvedType = lhs;
     }
     return lhs;
   }
@@ -597,9 +586,9 @@ class TypeChecker {
           break;
       }
     }
+    unary.resolvedType = t;
     return t;
   }
-
   Derived operator()(const InParens& p) { return (*this)(*p.expr); }
   Derived operator()(const Literal& lit) { return visit(lit); }
   Derived operator()(const IntLit&) { return Derived::Int; }

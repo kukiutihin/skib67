@@ -1,11 +1,26 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
 #include <variant>
 #include <vector>
+
+enum class Derived : std::size_t {
+  Int,
+  Uint,
+  Float,
+  Bool,
+  Skib,
+  FloatArray,
+  UintArray,
+  IntArray,
+  BoolArray,
+  AnyArray,
+  Error,
+};
 
 struct Position {
   std::size_t line;
@@ -154,6 +169,7 @@ struct UnaryExpr {
   Position pos;
   std::vector<UnaryOp> ops;
   PrimaryExpr primary;
+  mutable Derived resolvedType = Derived::Error;
 };
 
 enum class MulOp { Mul, Div, Mod };
@@ -162,6 +178,7 @@ struct MulRhs {
   Position pos;
   MulOp op;
   UnaryExpr rhs;
+  mutable Derived resolvedType = Derived::Error;
 };
 
 struct MulExpr {
@@ -184,11 +201,14 @@ struct AddExpr {
 };
 
 enum class ShiftOp { Shl, Shr };
+
 struct ShiftRhs {
   Position pos;
   ShiftOp op;
   AddExpr rhs;
+  mutable Derived resolvedType = Derived::Error;
 };
+
 struct ShiftExpr {
   AddExpr left;
   std::vector<ShiftRhs> right;
@@ -200,13 +220,16 @@ struct CmpRhs {
   Position pos;
   CmpOp op;
   ShiftExpr rhs;
+  mutable Derived resolvedType = Derived::Error;
 };
+
 struct CmpExpr {
   ShiftExpr left;
   std::vector<CmpRhs> right;
 };
 
 enum class EqOp { Eq, Ne };
+
 struct EqRhs {
   EqOp op;
   CmpExpr rhs;
