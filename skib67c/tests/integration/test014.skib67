@@ -1,0 +1,12 @@
+base = 10
+
+computed =
+  ( f (x: Int): Int = x + 95
+    base = f (4) 
+    base + 1
+  )
+
+main : () =
+  double () : Int = base * 2
+  printi (double ());
+  printi (computed)

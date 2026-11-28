@@ -86,7 +86,9 @@ class Interpreter {
   }
 
   void operator()(const ValDecl& val) {
+    frames.push_back(FunctionFrame{nullptr, {}, {}});
     globalScope.variables[val.ident.ident] = std::visit(*this, val.expr.expr);
+    frames.pop_back();
   }
 
   Variable operator()(const IfExpr& expr) {
@@ -148,7 +150,7 @@ class Interpreter {
     for (const auto& r : expr.right)
       applyIntegralBinary(left, (*this)(r),
                           [](auto a, auto b) { return a & b; });
-    return left;
+    return left;  
   }
 
   Variable operator()(const EqExpr& expr) {
