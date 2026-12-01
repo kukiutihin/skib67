@@ -325,8 +325,8 @@ else#100:
   LDLOC       4
   STA
   DROP
-  LDLOC       1
   LDLOC       0
+  LDLOC       1
   LDLOC       2
   CONST       1
   ADD
@@ -622,9 +622,9 @@ else#202:
   LDLOC       4
   JMP         next#203
 else#207:
+  LDLOC       0
   LDLOC       1
   LDLOC       2
-  LDLOC       3
   LDLOC       3
   LDLOC       4
   CONST       1
@@ -641,17 +641,17 @@ outer#212:
   CJMPZ       else#215
   JMP         next#213
 else#215:
-  LDLOC       1
   LDLOC       2
-  LDLOC       3
+  LDLOC       1
+  LDLOC       0
   LDLOC       3
   LDLOC       4
   CALL        inner#151
   STLOC       5
   DROP
-  LDLOC       3
-  LDLOC       2
+  LDLOC       0
   LDLOC       1
+  LDLOC       2
   LDLOC       3
   CONST       1
   ADD

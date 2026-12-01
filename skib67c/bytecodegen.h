@@ -16,32 +16,37 @@
 #include "skibytecode.h"
 #include "typechecker.h"
 
+using std::string;
+using std::string_view;
+using std::size_t;
+
 struct Bytecode {
   std::vector<std::vector<bc::Instruction>> code;
 };
 
 struct FunctionInfo {
   const FuncDecl* func;
-  std::string ident;
-  std::optional<std::size_t> definedInFrame;
-  std::vector<std::string_view> usedFromOutside;
+  string ident;
+  std::optional<size_t> definedInFrame;
+  std::vector<string_view> usedFromOutside;
 };
 
 struct Frame {
-  std::unordered_map<std::string_view, std::size_t> locals;
+  std::unordered_map<string_view, size_t> locals;
   FunctionInfo funcInfo;
-  std::size_t innerFunctions = 0;
+  size_t innerFunctions = 0;
 };
 
 class BytecodeCompiler {
   std::vector<std::vector<bc::Instruction>> code;
-  std::size_t writePtr = 0;
-  std::vector<std::size_t> savedWP;
+  size_t writePtr = 0;
+  std::vector<size_t> savedWP;
 
-  std::unordered_map<std::string_view, std::size_t> globals;
+  std::unordered_map<string_view, size_t> globals;
   std::vector<const ValDecl*> globalValues;
 
-  std::size_t labelCounter = 0;
+  size_t labelCounter = 0;
+  size_t varCounter = 0;
 
   const FuncDecl* main = nullptr;
   std::vector<FunctionInfo> functions;
@@ -59,7 +64,7 @@ class BytecodeCompiler {
  public:
   Bytecode compile(const Program& program) {
     for (const auto& b : kBuiltins)
-      functions.push_back(FunctionInfo{nullptr, std::string(b.name)});
+      functions.push_back(FunctionInfo{nullptr, string(b.name)});
 
     for (const auto& topDecl : program) visitVariant(topDecl);
     compileMain();
@@ -75,7 +80,7 @@ class BytecodeCompiler {
 
   void popFrame() {
     if (!frames.empty()) {
-      for (std::size_t i = 0; i < frames.back().innerFunctions; i++)
+      for (size_t i = 0; i < frames.back().innerFunctions; i++)
         functions.pop_back();
       frames.pop_back();
     }
@@ -92,7 +97,7 @@ class BytecodeCompiler {
     savedWP.pop_back();
   }
 
-  std::string allocateLabel(std::string_view name) {
+  string allocateLabel(std::string_view name) {
     return std::format("{}#{}", name, labelCounter++);
   }
 
@@ -111,10 +116,10 @@ class BytecodeCompiler {
     newCodeSection();
     emitCode(bc::Label{"main"});
     emitCode(bc::Begin{0});
-    std::size_t beginIdx = code[writePtr].size() - 1;
+    size_t beginIdx = code[writePtr].size() - 1;
     frames.push_back(Frame{{}, FunctionInfo{main, "main"}});
 
-    std::size_t initLocalCounter = 0;
+    size_t initLocalCounter = 0;
     for (const auto* val : globalValues)
       initLocalCounter += compileValDecl(*val);
 
@@ -132,7 +137,7 @@ class BytecodeCompiler {
     newCodeSection();
     emitCode(bc::Label{info.ident});
     emitCode(bc::Begin{0});
-    std::size_t beginIdx = code[writePtr].size() - 1;
+    size_t beginIdx = code[writePtr].size() - 1;
     auto frame = Frame{{}, info};
 
     for (const auto& x : info.usedFromOutside)
@@ -160,7 +165,7 @@ class BytecodeCompiler {
     popFrame();
   }
 
-  std::size_t compileValDecl(const ValDecl& valDecl) {
+  size_t compileValDecl(const ValDecl& valDecl) {
     globals[valDecl.ident.ident] = globals.size();
     auto stLab = allocateLabel("store");
     frames.push_back(Frame{{}, FunctionInfo{}});
@@ -173,7 +178,7 @@ class BytecodeCompiler {
   }
 
   template <typename T>
-  bool emitVarArg(const T& x, std::string_view lab) {
+  bool emitVarArg(const T& x, string_view lab) {
     return std::visit(
         [&](const auto& node) -> bool {
           if constexpr (requires { (*this)(node, lab); }) {
@@ -186,11 +191,11 @@ class BytecodeCompiler {
         x);
   }
 
-  bool operator()(const ValueExpr& expr, std::string_view next = {}) {
+  bool operator()(const ValueExpr& expr, string_view next = {}) {
     return emitVarArg(expr.expr, next);
   }
 
-  bool operator()(const IfExpr& expr, std::string_view next = {}) {
+  bool operator()(const IfExpr& expr, string_view next = {}) {
     auto checkLabel = allocateLabel("if");
     if ((*this)(*expr.cond, checkLabel)) emitCode(bc::Label{checkLabel});
 
@@ -427,9 +432,9 @@ class BytecodeCompiler {
 
       if (realIdent == call.ident.ident) {
         for (const auto& x : finfo.usedFromOutside)
-          emitCode(bc::LdLoc{frames[*finfo.definedInFrame].locals[x]});
+          emitCode(bc::LdLoc{frames.back().locals[x]});
 
-        for (std::size_t i = 0; i < call.args.size(); i++) {
+        for (size_t i = 0; i < call.args.size(); i++) {
           auto lab = allocateLabel("next");
           if ((*this)(call.args[i], lab)) emitCode(bc::Label{lab});
         }
@@ -451,7 +456,7 @@ class BytecodeCompiler {
   void operator()(const ArrayLit& lit) {
     emitCode(bc::Const{lit.elements.size()});
     emitCode(bc::Array{});
-    for (std::size_t i = 0; i < lit.elements.size(); i++) {
+    for (size_t i = 0; i < lit.elements.size(); i++) {
       emitCode(bc::Const{i});
       (*this)(lit.elements[i]);
       emitCode(bc::Sta{});
@@ -503,10 +508,10 @@ class BytecodeCompiler {
     emitCode(bc::Rgb2Linear{});
   }
 
-  bool operator()(const Expr& expr, std::string_view next = {}) {
+  bool operator()(const Expr& expr, string_view next = {}) {
     if (expr.binds.empty()) return false;
 
-    for (std::size_t i = 0; i < expr.binds.size() - 1; i++) {
+    for (size_t i = 0; i < expr.binds.size() - 1; i++) {
       auto lab = allocateLabel("next");
       if (emitVarArg(expr.binds[i], lab)) {
         emitCode(bc::Label{std::move(lab)});
@@ -531,7 +536,7 @@ class BytecodeCompiler {
     emitCode(bc::Drop{});
   }
 
-  bool operator()(const Assignment& as, std::string_view next = {}) {
+  bool operator()(const Assignment& as, string_view next = {}) {
     auto stLab = allocateLabel("store");
     if ((*this)(as.expr, stLab)) emitCode(bc::Label{stLab});
 
@@ -552,9 +557,9 @@ class BytecodeCompiler {
   }
 
   void fetchUsedFromScope(const Expr& expr,
-                          std::unordered_set<std::string_view>& bound,
-                          std::unordered_set<std::string_view>& used) {
-    auto addVar = [&](std::string_view name) {
+                          std::unordered_set<string_view>& bound,
+                          std::unordered_set<string_view>& used) {
+    auto addVar = [&](string_view name) {
       if (!bound.contains(name) && !globals.contains(name)) {
         used.insert(name);
       }
@@ -576,9 +581,9 @@ class BytecodeCompiler {
         }
         for (const auto& finfo : functions | std::views::reverse) {
           auto realIdent =
-              std::string_view(finfo.ident).substr(0, finfo.ident.find('#'));
+              string_view(finfo.ident).substr(0, finfo.ident.find('#'));
           if (realIdent == node.ident.ident) {
-            for (std::string_view cap : finfo.usedFromOutside) {
+            for (string_view cap : finfo.usedFromOutside) {
               addVar(cap);
             }
             break;
@@ -624,7 +629,7 @@ class BytecodeCompiler {
       }
     };
 
-    std::vector<std::string_view> addedInThisBlock;
+    std::vector<string_view> addedInThisBlock;
 
     for (const auto& bind : expr.binds) {
       std::visit(
@@ -646,7 +651,7 @@ class BytecodeCompiler {
               if (x.next) fetchUsedFromScope(*x.next, bound, used);
 
             } else if constexpr (std::is_same_v<T, FuncDeclExpr>) {
-              for (std::string_view cap : fetchUsedFromScope(x.decl)) {
+              for (string_view cap : fetchUsedFromScope(x.decl)) {
                 addVar(cap);
               }
               if (bound.insert(x.decl.ident.ident).second) {
@@ -658,21 +663,21 @@ class BytecodeCompiler {
           bind);
     }
 
-    for (std::string_view name : addedInThisBlock) {
+    for (string_view name : addedInThisBlock) {
       bound.erase(name);
     }
   }
 
-  std::vector<std::string_view> fetchUsedFromScope(const FuncDecl& func) {
-    std::unordered_set<std::string_view> bound;
+  std::vector<string_view> fetchUsedFromScope(const FuncDecl& func) {
+    std::unordered_set<string_view> bound;
     for (const auto& param : func.paramList) {
       bound.insert(param.ident.ident);
     }
-    std::unordered_set<std::string_view> used;
+    std::unordered_set<string_view> used;
     if (func.expr) {
       fetchUsedFromScope(*func.expr, bound, used);
     }
-    return std::vector<std::string_view>(used.begin(), used.end());
+    return std::vector<string_view>(used.begin(), used.end());
   }
 
   void operator()(const FuncDeclExpr& funcDecl) {
