@@ -128,7 +128,7 @@ class BytecodeCompiler {
     popFrame();
   }
 
-  void compileFunc(const FunctionInfo& info) {
+  void compileFunc(FunctionInfo info) {
     newCodeSection();
     emitCode(bc::Label{info.ident});
     emitCode(bc::Begin{0});
