@@ -184,6 +184,7 @@ struct MulRhs {
 struct MulExpr {
   UnaryExpr left;
   std::vector<MulRhs> right;
+  mutable Derived resolvedType = Derived::Error;
 };
 
 enum class AddOp { Add, Sub };
@@ -192,12 +193,14 @@ struct AddRhs {
   Position pos;
   AddOp op;
   MulExpr rhs;
+  mutable Derived resolvedType = Derived::Error;
 };
 
 struct AddExpr {
   Position pos;
   MulExpr left;
   std::vector<AddRhs> right;
+  mutable Derived resolvedType = Derived::Error;
 };
 
 enum class ShiftOp { Shl, Shr };
@@ -212,6 +215,7 @@ struct ShiftRhs {
 struct ShiftExpr {
   AddExpr left;
   std::vector<ShiftRhs> right;
+  mutable Derived resolvedType = Derived::Error;
 };
 
 enum class CmpOp { Lt, Le, Gt, Ge };
@@ -226,6 +230,7 @@ struct CmpRhs {
 struct CmpExpr {
   ShiftExpr left;
   std::vector<CmpRhs> right;
+  mutable Derived resolvedType = Derived::Error;
 };
 
 enum class EqOp { Eq, Ne };
@@ -233,6 +238,7 @@ enum class EqOp { Eq, Ne };
 struct EqRhs {
   EqOp op;
   CmpExpr rhs;
+  mutable Derived resolvedType = Derived::Error;
 };
 
 struct EqExpr {

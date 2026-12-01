@@ -41,6 +41,33 @@ inline std::string_view derivedToString(Derived derived) {
   return "Unknown";
 }
 
+struct BuiltinSpec {
+  std::string_view name;
+  std::size_t paramCount;
+  std::array<Derived, 3> params;
+  Derived ret;
+};
+
+inline constexpr std::array kBuiltins = {
+    BuiltinSpec{"simInit", 0, {}, Derived::Skib},
+    BuiltinSpec{"simExit", 0, {}, Derived::Skib},
+    BuiltinSpec{"simHasClick", 0, {}, Derived::Bool},
+    BuiltinSpec{"simGetClick", 0, {}, Derived::Uint},
+    BuiltinSpec{"simPutPixel",
+                3,
+                {Derived::Uint, Derived::Uint, Derived::Uint},
+                Derived::Skib},
+    BuiltinSpec{"simFlush", 0, {}, Derived::Skib},
+    BuiltinSpec{"fmax", 2, {Derived::Float, Derived::Float}, Derived::Float},
+    BuiltinSpec{"fmin", 2, {Derived::Float, Derived::Float}, Derived::Float},
+    BuiltinSpec{"fabs", 1, {Derived::Float}, Derived::Float},
+    BuiltinSpec{"sqrt", 1, {Derived::Float}, Derived::Float},
+    BuiltinSpec{"f2ui", 1, {Derived::Float}, Derived::Uint},
+    BuiltinSpec{"printi", 1, {Derived::Int}, Derived::Skib},
+    BuiltinSpec{"printf", 1, {Derived::Float}, Derived::Skib},
+    BuiltinSpec{"printui", 1, {Derived::Uint}, Derived::Skib},
+};
+
 class TypeChecker {
   struct FuncSig {
     std::vector<Derived> params;
@@ -252,21 +279,10 @@ class TypeChecker {
 
   void registerBuiltins() {
     auto& globals = funcScopes.back();
-    globals["simInit"] = FuncSig{{}, Derived::Skib};
-    globals["simExit"] = FuncSig{{}, Derived::Skib};
-    globals["simHasClick"] = FuncSig{{}, Derived::Bool};
-    globals["simGetClick"] = FuncSig{{}, Derived::Uint};
-    globals["simPutPixel"] =
-        FuncSig{{Derived::Uint, Derived::Uint, Derived::Uint}, Derived::Skib};
-    globals["simFlush"] = FuncSig{{}, Derived::Skib};
-    globals["fmax"] = FuncSig{{Derived::Float, Derived::Float}, Derived::Float};
-    globals["fmin"] = FuncSig{{Derived::Float, Derived::Float}, Derived::Float};
-    globals["fabs"] = FuncSig{{Derived::Float}, Derived::Float};
-    globals["sqrt"] = FuncSig{{Derived::Float}, Derived::Float};
-    globals["f2ui"] = FuncSig{{Derived::Float}, Derived::Uint};
-    globals["printi"] = FuncSig{{Derived::Int}, Derived::Skib};
-    globals["printf"] = FuncSig{{Derived::Float}, Derived::Skib};
-    globals["printui"] = FuncSig{{Derived::Uint}, Derived::Skib};
+    for (const auto& b : kBuiltins) {
+      std::vector<Derived> p(b.params.begin(), b.params.begin() + b.paramCount);
+      globals[std::string(b.name)] = FuncSig{std::move(p), b.ret};
+    }
   }
 
  public:
@@ -457,10 +473,12 @@ class TypeChecker {
     if (eq.right.empty()) return lhs;
     for (const auto& rhsNode : eq.right) {
       Derived rhs = (*this)(rhsNode.rhs);
-      if (!commonType(lhs, rhs)) {
+      auto common = commonType(lhs, rhs);
+      if (!common) {
         expectedButGot(lhs, rhs, pos);
         return Derived::Error;
       }
+      rhsNode.resolvedType = *common;
       lhs = Derived::Bool;
     }
     return Derived::Bool;
@@ -468,7 +486,10 @@ class TypeChecker {
 
   Derived operator()(const CmpExpr& cmp) {
     Derived lhs = (*this)(cmp.left);
-    if (cmp.right.empty()) return lhs;
+    if (cmp.right.empty()) {
+      cmp.resolvedType = lhs;
+      return lhs;
+    }
     for (const auto& rhsNode : cmp.right) {
       Derived rhs = (*this)(rhsNode.rhs);
       if (lhs == Derived::Error || rhs == Derived::Error) return Derived::Error;
@@ -487,6 +508,7 @@ class TypeChecker {
       rhsNode.resolvedType = *commonType(lhs, rhs);
       lhs = Derived::Bool;
     }
+    cmp.resolvedType = Derived::Bool;
     return Derived::Bool;
   }
 
@@ -498,6 +520,7 @@ class TypeChecker {
       if (lhs == Derived::Error) return Derived::Error;
       rhsNode.resolvedType = lhs;
     }
+    shift.resolvedType = lhs;
     return lhs;
   }
 
@@ -519,7 +542,9 @@ class TypeChecker {
         return Derived::Error;
       }
       lhs = *commonType(lhs, rhs);
+      rhsNode.resolvedType = lhs;
     }
+    add.resolvedType = lhs;
     return lhs;
   }
 
@@ -551,6 +576,7 @@ class TypeChecker {
       }
       rhsNode.resolvedType = lhs;
     }
+    mul.resolvedType = lhs;
     return lhs;
   }
 
@@ -589,6 +615,7 @@ class TypeChecker {
     unary.resolvedType = t;
     return t;
   }
+
   Derived operator()(const InParens& p) { return (*this)(*p.expr); }
   Derived operator()(const Literal& lit) { return visit(lit); }
   Derived operator()(const IntLit&) { return Derived::Int; }

@@ -45,6 +45,22 @@ class Interpreter {
   std::vector<FunctionFrame> frames;
   Heap heap;
 
+  template <typename Variant>
+  decltype(auto) visitVariant(Variant&& v) {
+    return std::visit(
+        [this](auto&& node) -> decltype(auto) {
+          return (*this)(std::forward<decltype(node)>(node));
+        },
+        std::forward<Variant>(v));
+  }
+
+ public:
+  void interpret(const Program& program) {
+    for (const auto& topDecl : program) visitVariant(topDecl);
+    run(globalScope.functions.at("main"));
+  }
+
+ private:
   int64_t toInt(const Variable& x) {
     if (const uint64_t* ui = std::get_if<uint64_t>(&x.value))
       return static_cast<std::int64_t>(*ui);
@@ -58,12 +74,6 @@ class Interpreter {
       return static_cast<double>(*ui);
     return std::get<double>(x.value);
   };
-
- public:
-  void interpret(const Program& program) {
-    for (const auto& topDecl : program) std::visit(*this, topDecl);
-    run(globalScope.functions.at("main"));
-  }
 
   Variable run(Function func, const ArgsList& argList = {}) {
     std::vector<Variable> args;
@@ -87,7 +97,7 @@ class Interpreter {
 
   void operator()(const ValDecl& val) {
     frames.push_back(FunctionFrame{nullptr, {}, {}});
-    globalScope.variables[val.ident.ident] = std::visit(*this, val.expr.expr);
+    globalScope.variables[val.ident.ident] = visitVariant(val.expr.expr);
     frames.pop_back();
   }
 
@@ -150,7 +160,7 @@ class Interpreter {
     for (const auto& r : expr.right)
       applyIntegralBinary(left, (*this)(r),
                           [](auto a, auto b) { return a & b; });
-    return left;  
+    return left;
   }
 
   Variable operator()(const EqExpr& expr) {
@@ -266,9 +276,7 @@ class Interpreter {
     return left;
   }
 
-  Variable operator()(const PrimaryExpr& expr) {
-    return std::visit(*this, expr);
-  }
+  Variable operator()(const PrimaryExpr& expr) { return visitVariant(expr); }
 
   Variable operator()(const Call& call) {
     if (call.ident.ident == "simInit") {
@@ -435,7 +443,7 @@ class Interpreter {
   Variable operator()(const UintLit& lit) { return Variable{lit.value}; }
   Variable operator()(const True&) { return Variable{true}; }
   Variable operator()(const False&) { return Variable{false}; }
-  Variable operator()(const Literal& lit) { return std::visit(*this, lit); }
+  Variable operator()(const Literal& lit) { return visitVariant(lit); }
 
   Variable operator()(const Ident& ident) {
     if (frames.size() > 0) {
@@ -485,9 +493,7 @@ class Interpreter {
     return var;
   }
 
-  Variable operator()(const ValueExpr& expr) {
-    return std::visit(*this, expr.expr);
-  }
+  Variable operator()(const ValueExpr& expr) { return visitVariant(expr.expr); }
 
   Variable operator()(const MutExpr& mut) {
     auto [heapIdx, arrayIdx] = resolveSubscript(mut.subscript);
@@ -509,8 +515,8 @@ class Interpreter {
 
   Variable operator()(const Expr& expr) {
     for (size_t i = 0; i < expr.binds.size() - 1; i++) {
-      std::visit(*this, expr.binds[i]);
+      visitVariant(expr.binds[i]);
     }
-    return std::visit(*this, expr.binds.back());
+    return visitVariant(expr.binds.back());
   }
 };

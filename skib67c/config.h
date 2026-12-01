@@ -17,7 +17,7 @@ constexpr std::string_view helpMsg =
     "Flags:\n"
     "\t-i \tThe program will be interpreted, asm and bytecode will not be "
     "generated.\n"
-    "\t-bd\tPrints bytecode represented as text in terminal.\n"
+    "\t-bd\tPrints bytecode represented as text to <filename>.txt\n"
     "\t-s \tDumps generated skibasm into <filename>.s.";
 
 static inline Config readConfig(int argc, char* argv[]) {

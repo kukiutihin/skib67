@@ -935,11 +935,11 @@ class Parser {
     return rd.parseProgram();
   }
 
-  std::expected<Program, std::vector<SkibError>> parse(const char* path) {
-    std::ifstream file(path);
-    if (!file) {
+  std::expected<Program, std::vector<SkibError>> parse(std::string_view path) {
+    std::ifstream file(path.data());
+    if (!file)
       throw std::runtime_error(std::format("failed to open file: {}", path));
-    }
+
     std::ostringstream ss;
     ss << file.rdbuf();
     return parseString(ss.str());

@@ -1,0 +1,706 @@
+main:
+  BEGIN       0
+  CONST       512
+  STGLO       0
+  DROP
+  CONST       256
+  STGLO       1
+  DROP
+  CONST       90
+  STGLO       2
+  DROP
+  CONST       30
+  STGLO       3
+  DROP
+  CONST       10
+  STGLO       4
+  DROP
+  CONST       10
+  ARRAY
+  CONST       0
+  CONST       4
+  STA
+  CONST       1
+  CONST       1444665
+  STA
+  CONST       2
+  CONST       4328040
+  STA
+  CONST       3
+  CONST       6952814
+  STA
+  CONST       4
+  CONST       9643623
+  STA
+  CONST       5
+  CONST       12203605
+  STA
+  CONST       6
+  CONST       14504250
+  STA
+  CONST       7
+  CONST       15955986
+  STA
+  CONST       8
+  CONST       16557322
+  STA
+  CONST       9
+  CONST       16181408
+  STA
+  STGLO       5
+  DROP
+  CALL        simInit
+  CALL        app#7
+  CALL        simExit
+  RET
+interpolate#0:
+  BEGIN       12
+  LDLOC       0
+  CONST       16
+  USHR
+  CONST       255
+  BAND
+  RGB2LINEAR
+  STLOC       3
+  DROP
+  LDLOC       0
+  CONST       8
+  USHR
+  CONST       255
+  BAND
+  RGB2LINEAR
+  STLOC       4
+  DROP
+  LDLOC       0
+  CONST       255
+  BAND
+  RGB2LINEAR
+  STLOC       5
+  DROP
+  LDLOC       1
+  CONST       16
+  USHR
+  CONST       255
+  BAND
+  RGB2LINEAR
+  STLOC       6
+  DROP
+  LDLOC       1
+  CONST       8
+  USHR
+  CONST       255
+  BAND
+  RGB2LINEAR
+  STLOC       7
+  DROP
+  LDLOC       1
+  CONST       255
+  BAND
+  RGB2LINEAR
+  STLOC       8
+  DROP
+  LDLOC       6
+  LDLOC       3
+  FSUB
+  LDLOC       2
+  FMUL
+  LDLOC       3
+  FADD
+  LINEAR2RGB
+  STLOC       9
+  DROP
+  LDLOC       7
+  LDLOC       4
+  FSUB
+  LDLOC       2
+  FMUL
+  LDLOC       4
+  FADD
+  LINEAR2RGB
+  STLOC       10
+  DROP
+  LDLOC       8
+  LDLOC       5
+  FSUB
+  LDLOC       2
+  FMUL
+  LDLOC       5
+  FADD
+  LINEAR2RGB
+  STLOC       11
+  DROP
+  LDLOC       9
+  CONST       16
+  SHL
+  LDLOC       10
+  CONST       8
+  SHL
+  BOR
+  LDLOC       11
+  BOR
+  RETV
+colorByTemp#1:
+  BEGIN       5
+  LDLOC       0
+  CONST       4636737291354636288
+  FGE
+  CJMPZ       else#53
+  LDGLO       5
+  LDGLO       4
+  CONST       1
+  SUB
+  ELEM
+  JMP         next#51
+else#53:
+  CONST       0
+  LDLOC       0
+  CONST       4636737291354636288
+  CALL        fmin
+  CALL        fmax
+  CONST       4636737291354636288
+  FDIV
+  CONST       4621256167635550208
+  FMUL
+  STLOC       1
+  DROP
+  LDLOC       1
+  CALL        f2ui
+  STLOC       2
+  DROP
+  LDGLO       5
+  LDLOC       2
+  ELEM
+  STLOC       3
+  DROP
+  LDGLO       5
+  LDLOC       2
+  CONST       1
+  ADD
+  ELEM
+  STLOC       4
+  DROP
+  LDLOC       3
+  LDLOC       4
+  LDLOC       1
+  LDLOC       2
+  UI2F
+  FSUB
+  CALL        interpolate#0
+next#51:
+  RETV
+calcTemp#2:
+  BEGIN       8
+  LDLOC       2
+  LDLOC       1
+  LDGLO       0
+  MUL
+  LDLOC       0
+  ADD
+  ELEM
+  STLOC       3
+  DROP
+  LDLOC       1
+  CONST       0
+  UGT
+  CJMPZ       else#75
+  LDLOC       2
+  LDLOC       1
+  CONST       1
+  SUB
+  LDGLO       0
+  MUL
+  LDLOC       0
+  ADD
+  ELEM
+  JMP         store#73
+else#75:
+  LDLOC       3
+store#73:
+  STLOC       4
+  DROP
+  LDLOC       1
+  LDGLO       1
+  CONST       1
+  SUB
+  ULT
+  CJMPZ       else#81
+  LDLOC       2
+  LDLOC       1
+  CONST       1
+  ADD
+  LDGLO       0
+  MUL
+  LDLOC       0
+  ADD
+  ELEM
+  JMP         store#79
+else#81:
+  LDLOC       3
+store#79:
+  STLOC       5
+  DROP
+  LDLOC       0
+  CONST       0
+  UGT
+  CJMPZ       else#87
+  LDLOC       2
+  LDLOC       1
+  LDGLO       0
+  MUL
+  LDLOC       0
+  ADD
+  CONST       1
+  SUB
+  ELEM
+  JMP         store#85
+else#87:
+  LDLOC       3
+store#85:
+  STLOC       6
+  DROP
+  LDLOC       0
+  LDGLO       0
+  CONST       1
+  SUB
+  ULT
+  CJMPZ       else#92
+  LDLOC       2
+  LDLOC       1
+  LDGLO       0
+  MUL
+  LDLOC       0
+  ADD
+  CONST       1
+  ADD
+  ELEM
+  JMP         store#90
+else#92:
+  LDLOC       3
+store#90:
+  STLOC       7
+  DROP
+  LDLOC       3
+  CONST       4598175219545276416
+  LDLOC       4
+  LDLOC       5
+  FADD
+  LDLOC       6
+  FADD
+  LDLOC       7
+  FADD
+  CONST       4616189618054758400
+  LDLOC       3
+  FMUL
+  FSUB
+  FMUL
+  FADD
+  RETV
+recalculateField#3:
+  BEGIN       2
+  LDLOC       0
+  LDLOC       1
+  CONST       0
+  CALL        f#111
+  RET
+g#97:
+  BEGIN       5
+  LDLOC       2
+  LDGLO       0
+  UGE
+  CJMPZ       else#100
+  JMP         next#98
+else#100:
+  LDLOC       2
+  LDLOC       3
+  LDLOC       1
+  CALL        calcTemp#2
+  STLOC       4
+  DROP
+  LDLOC       0
+  LDLOC       3
+  LDGLO       0
+  MUL
+  LDLOC       2
+  ADD
+  LDLOC       4
+  STA
+  DROP
+  LDLOC       1
+  LDLOC       0
+  LDLOC       2
+  CONST       1
+  ADD
+  LDLOC       3
+  CALL        g#97
+next#98:
+  RET
+f#111:
+  BEGIN       3
+  LDLOC       2
+  LDGLO       1
+  UGE
+  CJMPZ       else#114
+  JMP         next#112
+else#114:
+  LDLOC       1
+  LDLOC       0
+  CONST       0
+  LDLOC       2
+  CALL        g#97
+  LDLOC       0
+  LDLOC       1
+  LDLOC       2
+  CONST       1
+  ADD
+  CALL        f#111
+next#112:
+  RET
+drawField#4:
+  BEGIN       1
+  LDLOC       0
+  CONST       0
+  CALL        f#137
+  RET
+g#123:
+  BEGIN       3
+  LDLOC       1
+  LDGLO       0
+  UGE
+  CJMPZ       else#126
+  JMP         next#124
+else#126:
+  LDLOC       1
+  LDLOC       2
+  LDLOC       0
+  LDLOC       2
+  LDGLO       0
+  MUL
+  LDLOC       1
+  ADD
+  ELEM
+  CALL        colorByTemp#1
+  CALL        simPutPixel
+  LDLOC       0
+  LDLOC       1
+  CONST       1
+  ADD
+  LDLOC       2
+  CALL        g#123
+next#124:
+  RET
+f#137:
+  BEGIN       2
+  LDLOC       1
+  LDGLO       1
+  UGE
+  CJMPZ       else#140
+  JMP         next#138
+else#140:
+  LDLOC       0
+  CONST       0
+  LDLOC       1
+  CALL        g#123
+  LDLOC       0
+  LDLOC       1
+  CONST       1
+  ADD
+  CALL        f#137
+next#138:
+  RET
+addObjectCircle#5:
+  BEGIN       4
+  LDLOC       0
+  CONST       16
+  SSHR
+  STLOC       2
+  DROP
+  LDLOC       0
+  CONST       65535
+  BAND
+  STLOC       3
+  DROP
+  LDLOC       3
+  LDLOC       2
+  LDLOC       1
+  CONST       0
+  LDGLO       3
+  CALL        outer#212
+  RET
+inner#151:
+  BEGIN       13
+  LDLOC       2
+  LDLOC       4
+  ADD
+  LDGLO       0
+  MUL
+  LDLOC       1
+  LDLOC       3
+  ADD
+  ADD
+  STLOC       5
+  DROP
+  LDLOC       2
+  LDLOC       4
+  SUB
+  LDGLO       0
+  MUL
+  LDLOC       1
+  LDLOC       3
+  ADD
+  ADD
+  STLOC       6
+  DROP
+  LDLOC       2
+  LDLOC       4
+  ADD
+  LDGLO       0
+  MUL
+  LDLOC       1
+  LDLOC       3
+  SUB
+  ADD
+  STLOC       7
+  DROP
+  LDLOC       2
+  LDLOC       4
+  SUB
+  LDGLO       0
+  MUL
+  LDLOC       1
+  LDLOC       3
+  SUB
+  ADD
+  STLOC       8
+  DROP
+  LDLOC       2
+  LDLOC       3
+  ADD
+  LDGLO       0
+  MUL
+  LDLOC       1
+  LDLOC       4
+  ADD
+  ADD
+  STLOC       9
+  DROP
+  LDLOC       2
+  LDLOC       3
+  SUB
+  LDGLO       0
+  MUL
+  LDLOC       1
+  LDLOC       4
+  ADD
+  ADD
+  STLOC       10
+  DROP
+  LDLOC       2
+  LDLOC       3
+  ADD
+  LDGLO       0
+  MUL
+  LDLOC       1
+  LDLOC       4
+  SUB
+  ADD
+  STLOC       11
+  DROP
+  LDLOC       2
+  LDLOC       3
+  SUB
+  LDGLO       0
+  MUL
+  LDLOC       1
+  LDLOC       4
+  SUB
+  ADD
+  STLOC       12
+  DROP
+  LDLOC       0
+  LDLOC       5
+  LDLOC       0
+  LDLOC       5
+  ELEM
+  LDGLO       2
+  UI2F
+  FADD
+  STA
+  DROP
+  LDLOC       0
+  LDLOC       6
+  LDLOC       0
+  LDLOC       6
+  ELEM
+  LDGLO       2
+  UI2F
+  FADD
+  STA
+  DROP
+  LDLOC       0
+  LDLOC       7
+  LDLOC       0
+  LDLOC       7
+  ELEM
+  LDGLO       2
+  UI2F
+  FADD
+  STA
+  DROP
+  LDLOC       0
+  LDLOC       8
+  LDLOC       0
+  LDLOC       8
+  ELEM
+  LDGLO       2
+  UI2F
+  FADD
+  STA
+  DROP
+  LDLOC       0
+  LDLOC       9
+  LDLOC       0
+  LDLOC       9
+  ELEM
+  LDGLO       2
+  UI2F
+  FADD
+  STA
+  DROP
+  LDLOC       0
+  LDLOC       10
+  LDLOC       0
+  LDLOC       10
+  ELEM
+  LDGLO       2
+  UI2F
+  FADD
+  STA
+  DROP
+  LDLOC       0
+  LDLOC       11
+  LDLOC       0
+  LDLOC       11
+  ELEM
+  LDGLO       2
+  UI2F
+  FADD
+  STA
+  DROP
+  LDLOC       0
+  LDLOC       12
+  LDLOC       0
+  LDLOC       12
+  ELEM
+  LDGLO       2
+  UI2F
+  FADD
+  STA
+  DROP
+  LDLOC       4
+  CONST       0
+  EQ
+  CJMPZ       else#202
+  CONST       0
+  JMP         next#152
+else#202:
+  LDLOC       3
+  LDLOC       3
+  MUL
+  LDLOC       4
+  CONST       1
+  SUB
+  LDLOC       4
+  CONST       1
+  SUB
+  MUL
+  ADD
+  LDGLO       3
+  LDGLO       3
+  MUL
+  ULT
+  CJMPZ       else#207
+  LDLOC       4
+  JMP         next#203
+else#207:
+  LDLOC       1
+  LDLOC       2
+  LDLOC       3
+  LDLOC       3
+  LDLOC       4
+  CONST       1
+  SUB
+  CALL        inner#151
+next#203:
+next#152:
+  RETV
+outer#212:
+  BEGIN       6
+  LDLOC       3
+  LDLOC       4
+  UGE
+  CJMPZ       else#215
+  JMP         next#213
+else#215:
+  LDLOC       1
+  LDLOC       2
+  LDLOC       3
+  LDLOC       3
+  LDLOC       4
+  CALL        inner#151
+  STLOC       5
+  DROP
+  LDLOC       3
+  LDLOC       2
+  LDLOC       1
+  LDLOC       3
+  CONST       1
+  ADD
+  LDLOC       5
+  CALL        outer#212
+next#213:
+  RET
+handleClick#6:
+  BEGIN       1
+  CALL        simHasClick
+  CJMPZ       else#227
+  CALL        simGetClick
+  LDLOC       0
+  CALL        addObjectCircle#5
+  LDLOC       0
+  CALL        handleClick#6
+  JMP         next#225
+else#227:
+next#225:
+  RET
+app#7:
+  BEGIN       2
+  LDGLO       0
+  LDGLO       1
+  MUL
+  ARRAY
+  STLOC       0
+  DROP
+  LDGLO       0
+  LDGLO       1
+  MUL
+  ARRAY
+  STLOC       1
+  DROP
+  LDLOC       0
+  LDLOC       1
+  CALL        f#238
+  RET
+f#238:
+  BEGIN       2
+  LDLOC       0
+  CALL        handleClick#6
+  LDLOC       1
+  CALL        drawField#4
+  CALL        simFlush
+  LDLOC       0
+  LDLOC       1
+  CALL        recalculateField#3
+  LDLOC       1
+  LDLOC       0
+  CALL        f#238
+  RET
