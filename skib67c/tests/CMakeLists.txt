@@ -2,6 +2,7 @@ add_executable(skibc_tests
   parser_test.cpp
   typechecker_test.cpp
   bytecodegen_test.cpp
+  skibasmgen_test.cpp
 )
 
 target_link_libraries(skibc_tests PRIVATE

@@ -13,6 +13,8 @@ using std::string_view;
 using std::uint64_t;
 using std::uint8_t;
 
+namespace isa {
+
 enum class OpcodeType : uint8_t {
   // Interger operations:
   OpAdd,     // add <REG dst> <REG lhs> <REG rhs>
@@ -137,12 +139,12 @@ enum class OpcodeType : uint8_t {
   Error  // generation error indicator
 };
 
-struct Opcode {
+struct Instruction {
   string name;
   OpcodeType type;
 
-  Opcode(OpcodeType type, string name) : name(name), type(type) {}
-  virtual ~Opcode() = default;
+  Instruction(OpcodeType type, string name) : name(name), type(type) {}
+  virtual ~Instruction() = default;
 
   virtual string toString() const = 0;
 
@@ -162,13 +164,13 @@ struct Opcode {
   }
 };
 
-struct Add : Opcode {
+struct Add : Instruction {
   size_t dst;
   size_t lhs;
   size_t rhs;
 
   Add(size_t dst, size_t lhs, size_t rhs)
-      : Opcode(OpcodeType::OpAdd, "add"), dst(dst), lhs(lhs), rhs(rhs) {}
+      : Instruction(OpcodeType::OpAdd, "add"), dst(dst), lhs(lhs), rhs(rhs) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", lhs),
@@ -176,13 +178,13 @@ struct Add : Opcode {
   }
 };
 
-struct AddI : Opcode {
+struct AddI : Instruction {
   size_t dst;
   size_t lhs;
   int64_t rhs;
 
   AddI(size_t dst, size_t lhs, int64_t rhs)
-      : Opcode(OpcodeType::OpAddI, "addi"), dst(dst), lhs(lhs), rhs(rhs) {}
+      : Instruction(OpcodeType::OpAddI, "addi"), dst(dst), lhs(lhs), rhs(rhs) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", lhs),
@@ -190,13 +192,13 @@ struct AddI : Opcode {
   }
 };
 
-struct Mul : Opcode {
+struct Mul : Instruction {
   size_t dst;
   size_t lhs;
   size_t rhs;
 
   Mul(size_t dst, size_t lhs, size_t rhs)
-      : Opcode(OpcodeType::OpMul, "mul"), dst(dst), lhs(lhs), rhs(rhs) {}
+      : Instruction(OpcodeType::OpMul, "mul"), dst(dst), lhs(lhs), rhs(rhs) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", lhs),
@@ -204,13 +206,13 @@ struct Mul : Opcode {
   }
 };
 
-struct MulI : Opcode {
+struct MulI : Instruction {
   size_t dst;
   size_t lhs;
   int64_t rhs;
 
   MulI(size_t dst, size_t lhs, int64_t rhs)
-      : Opcode(OpcodeType::OpMulI, "muli"), dst(dst), lhs(lhs), rhs(rhs) {}
+      : Instruction(OpcodeType::OpMulI, "muli"), dst(dst), lhs(lhs), rhs(rhs) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", lhs),
@@ -218,13 +220,13 @@ struct MulI : Opcode {
   }
 };
 
-struct Sub : Opcode {
+struct Sub : Instruction {
   size_t dst;
   size_t lhs;
   size_t rhs;
 
   Sub(size_t dst, size_t lhs, size_t rhs)
-      : Opcode(OpcodeType::OpSub, "sub"), dst(dst), lhs(lhs), rhs(rhs) {}
+      : Instruction(OpcodeType::OpSub, "sub"), dst(dst), lhs(lhs), rhs(rhs) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", lhs),
@@ -232,37 +234,37 @@ struct Sub : Opcode {
   }
 };
 
-struct UiToFp : Opcode {
+struct UiToFp : Instruction {
   size_t dst;
   size_t src;
 
   UiToFp(size_t dst, size_t src)
-      : Opcode(OpcodeType::OpUiToFp, "uitofp"), dst(dst), src(src) {}
+      : Instruction(OpcodeType::OpUiToFp, "uitofp"), dst(dst), src(src) {}
 
   string toString() const override {
     return fmt2(std::format("r{}", dst), std::format("r{}", src));
   }
 };
 
-struct FpToUi : Opcode {
+struct FpToUi : Instruction {
   size_t dst;
   size_t src;
 
   FpToUi(size_t dst, size_t src)
-      : Opcode(OpcodeType::OpFpToUi, "fptoui"), dst(dst), src(src) {}
+      : Instruction(OpcodeType::OpFpToUi, "fptoui"), dst(dst), src(src) {}
 
   string toString() const override {
     return fmt2(std::format("r{}", dst), std::format("r{}", src));
   }
 };
 
-struct IEqI : Opcode {
+struct IEqI : Instruction {
   size_t dst;
   size_t lhs;
   int64_t rhs;
 
   IEqI(size_t dst, size_t lhs, int64_t rhs)
-      : Opcode(OpcodeType::OpIEqI, "ieqi"), dst(dst), lhs(lhs), rhs(rhs) {}
+      : Instruction(OpcodeType::OpIEqI, "ieqi"), dst(dst), lhs(lhs), rhs(rhs) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", lhs),
@@ -270,13 +272,13 @@ struct IEqI : Opcode {
   }
 };
 
-struct ILt : Opcode {
+struct ILt : Instruction {
   size_t dst;
   size_t lhs;
   size_t rhs;
 
   ILt(size_t dst, size_t lhs, size_t rhs)
-      : Opcode(OpcodeType::OpILt, "ilt"), dst(dst), lhs(lhs), rhs(rhs) {}
+      : Instruction(OpcodeType::OpILt, "ilt"), dst(dst), lhs(lhs), rhs(rhs) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", lhs),
@@ -284,13 +286,13 @@ struct ILt : Opcode {
   }
 };
 
-struct ILtI : Opcode {
+struct ILtI : Instruction {
   size_t dst;
   size_t lhs;
   uint64_t rhs;
 
   ILtI(size_t dst, size_t lhs, uint64_t rhs)
-      : Opcode(OpcodeType::OpILtI, "ilti"), dst(dst), lhs(lhs), rhs(rhs) {}
+      : Instruction(OpcodeType::OpILtI, "ilti"), dst(dst), lhs(lhs), rhs(rhs) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", lhs),
@@ -298,13 +300,13 @@ struct ILtI : Opcode {
   }
 };
 
-struct ShlI : Opcode {
+struct ShlI : Instruction {
   size_t dst;
   size_t lhs;
   uint64_t rhs;
 
   ShlI(size_t dst, size_t lhs, uint64_t rhs)
-      : Opcode(OpcodeType::OpShlI, "shli"), dst(dst), lhs(lhs), rhs(rhs) {}
+      : Instruction(OpcodeType::OpShlI, "shli"), dst(dst), lhs(lhs), rhs(rhs) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", lhs),
@@ -312,13 +314,16 @@ struct ShlI : Opcode {
   }
 };
 
-struct LShrI : Opcode {
+struct LShrI : Instruction {
   size_t dst;
   size_t lhs;
   uint64_t rhs;
 
   LShrI(size_t dst, size_t lhs, uint64_t rhs)
-      : Opcode(OpcodeType::OpLShrI, "lshri"), dst(dst), lhs(lhs), rhs(rhs) {}
+      : Instruction(OpcodeType::OpLShrI, "lshri"),
+        dst(dst),
+        lhs(lhs),
+        rhs(rhs) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", lhs),
@@ -326,13 +331,13 @@ struct LShrI : Opcode {
   }
 };
 
-struct AndI : Opcode {
+struct AndI : Instruction {
   size_t dst;
   size_t lhs;
   uint64_t rhs;
 
   AndI(size_t dst, size_t lhs, uint64_t rhs)
-      : Opcode(OpcodeType::OpAndI, "andi"), dst(dst), lhs(lhs), rhs(rhs) {}
+      : Instruction(OpcodeType::OpAndI, "andi"), dst(dst), lhs(lhs), rhs(rhs) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", lhs),
@@ -340,13 +345,13 @@ struct AndI : Opcode {
   }
 };
 
-struct Or : Opcode {
+struct Or : Instruction {
   size_t dst;
   size_t lhs;
   size_t rhs;
 
   Or(size_t dst, size_t lhs, size_t rhs)
-      : Opcode(OpcodeType::OpOr, "or"), dst(dst), lhs(lhs), rhs(rhs) {}
+      : Instruction(OpcodeType::OpOr, "or"), dst(dst), lhs(lhs), rhs(rhs) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", lhs),
@@ -354,13 +359,13 @@ struct Or : Opcode {
   }
 };
 
-struct FAdd : Opcode {
+struct FAdd : Instruction {
   size_t dst;
   size_t lhs;
   size_t rhs;
 
   FAdd(size_t dst, size_t lhs, size_t rhs)
-      : Opcode(OpcodeType::OpFAdd, "fadd"), dst(dst), lhs(lhs), rhs(rhs) {}
+      : Instruction(OpcodeType::OpFAdd, "fadd"), dst(dst), lhs(lhs), rhs(rhs) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", lhs),
@@ -368,13 +373,16 @@ struct FAdd : Opcode {
   }
 };
 
-struct FAddI : Opcode {
+struct FAddI : Instruction {
   size_t dst;
   size_t lhs;
   double rhs;
 
   FAddI(size_t dst, size_t lhs, double rhs)
-      : Opcode(OpcodeType::OpFAddI, "faddi"), dst(dst), lhs(lhs), rhs(rhs) {}
+      : Instruction(OpcodeType::OpFAddI, "faddi"),
+        dst(dst),
+        lhs(lhs),
+        rhs(rhs) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", lhs),
@@ -382,13 +390,13 @@ struct FAddI : Opcode {
   }
 };
 
-struct FSub : Opcode {
+struct FSub : Instruction {
   size_t dst;
   size_t lhs;
   size_t rhs;
 
   FSub(size_t dst, size_t lhs, size_t rhs)
-      : Opcode(OpcodeType::OpFSub, "fsub"), dst(dst), lhs(lhs), rhs(rhs) {}
+      : Instruction(OpcodeType::OpFSub, "fsub"), dst(dst), lhs(lhs), rhs(rhs) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", lhs),
@@ -396,13 +404,13 @@ struct FSub : Opcode {
   }
 };
 
-struct FMul : Opcode {
+struct FMul : Instruction {
   size_t dst;
   size_t lhs;
   size_t rhs;
 
   FMul(size_t dst, size_t lhs, size_t rhs)
-      : Opcode(OpcodeType::OpFMul, "fmul"), dst(dst), lhs(lhs), rhs(rhs) {}
+      : Instruction(OpcodeType::OpFMul, "fmul"), dst(dst), lhs(lhs), rhs(rhs) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", lhs),
@@ -410,13 +418,16 @@ struct FMul : Opcode {
   }
 };
 
-struct FMulI : Opcode {
+struct FMulI : Instruction {
   size_t dst;
   size_t lhs;
   double rhs;
 
   FMulI(size_t dst, size_t lhs, double rhs)
-      : Opcode(OpcodeType::OpFMulI, "fmuli"), dst(dst), lhs(lhs), rhs(rhs) {}
+      : Instruction(OpcodeType::OpFMulI, "fmuli"),
+        dst(dst),
+        lhs(lhs),
+        rhs(rhs) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", lhs),
@@ -424,13 +435,16 @@ struct FMulI : Opcode {
   }
 };
 
-struct FDivI : Opcode {
+struct FDivI : Instruction {
   size_t dst;
   size_t lhs;
   double rhs;
 
   FDivI(size_t dst, size_t lhs, double rhs)
-      : Opcode(OpcodeType::OpFDivI, "fdivi"), dst(dst), lhs(lhs), rhs(rhs) {}
+      : Instruction(OpcodeType::OpFDivI, "fdivi"),
+        dst(dst),
+        lhs(lhs),
+        rhs(rhs) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", lhs),
@@ -438,13 +452,13 @@ struct FDivI : Opcode {
   }
 };
 
-struct FGtI : Opcode {
+struct FGtI : Instruction {
   size_t dst;
   size_t lhs;
   double rhs;
 
   FGtI(size_t dst, size_t lhs, double rhs)
-      : Opcode(OpcodeType::OpFGtI, "fgti"), dst(dst), lhs(lhs), rhs(rhs) {}
+      : Instruction(OpcodeType::OpFGtI, "fgti"), dst(dst), lhs(lhs), rhs(rhs) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", lhs),
@@ -452,13 +466,13 @@ struct FGtI : Opcode {
   }
 };
 
-struct FLtI : Opcode {
+struct FLtI : Instruction {
   size_t dst;
   size_t lhs;
   double rhs;
 
   FLtI(size_t dst, size_t lhs, double rhs)
-      : Opcode(OpcodeType::OpFLtI, "flti"), dst(dst), lhs(lhs), rhs(rhs) {}
+      : Instruction(OpcodeType::OpFLtI, "flti"), dst(dst), lhs(lhs), rhs(rhs) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", lhs),
@@ -466,22 +480,22 @@ struct FLtI : Opcode {
   }
 };
 
-struct Jmp : Opcode {
+struct Jmp : Instruction {
   size_t target;
 
   explicit Jmp(size_t target)
-      : Opcode(OpcodeType::OpJmp, "jmp"), target(target) {}
+      : Instruction(OpcodeType::OpJmp, "jmp"), target(target) {}
 
   string toString() const override { return fmt1(std::format("b{}", target)); }
 };
 
-struct CJmp : Opcode {
+struct CJmp : Instruction {
   size_t cond;
   size_t trueTarget;
   size_t falseTarget;
 
   CJmp(size_t cond, size_t trueTarget, size_t falseTarget)
-      : Opcode(OpcodeType::OpCJmp, "cjmp"),
+      : Instruction(OpcodeType::OpCJmp, "cjmp"),
         cond(cond),
         trueTarget(trueTarget),
         falseTarget(falseTarget) {}
@@ -492,129 +506,132 @@ struct CJmp : Opcode {
   }
 };
 
-struct CallV : Opcode {
+struct CallV : Instruction {
   size_t dst;
   size_t callee;
 
   CallV(size_t dst, size_t callee)
-      : Opcode(OpcodeType::OpCallV, "callv"), dst(dst), callee(callee) {}
+      : Instruction(OpcodeType::OpCallV, "callv"), dst(dst), callee(callee) {}
 
   string toString() const override {
     return fmt2(std::format("r{}", dst), std::format("fn{}", callee));
   }
 };
 
-struct CallE : Opcode {
+struct CallE : Instruction {
   size_t callee;
 
-  CallE(size_t callee) : Opcode(OpcodeType::OpCallE, "calle"), callee(callee) {}
+  CallE(size_t callee)
+      : Instruction(OpcodeType::OpCallE, "calle"), callee(callee) {}
 
   string toString() const override {
     return fmt1(std::format("ext{}", callee));
   }
 };
 
-struct CallEV : Opcode {
+struct CallEV : Instruction {
   size_t dst;
   size_t callee;
 
   CallEV(size_t dst, size_t callee)
-      : Opcode(OpcodeType::OpCallEV, "callev"), dst(dst), callee(callee) {}
+      : Instruction(OpcodeType::OpCallEV, "callev"), dst(dst), callee(callee) {}
 
   string toString() const override {
     return fmt2(std::format("r{}", dst), std::format("ext{}", callee));
   }
 };
 
-struct RetV : Opcode {
+struct RetV : Instruction {
   size_t val;
 
-  explicit RetV(size_t val) : Opcode(OpcodeType::OpRetV, "retv"), val(val) {}
+  explicit RetV(size_t val)
+      : Instruction(OpcodeType::OpRetV, "retv"), val(val) {}
 
   string toString() const override { return fmt1(std::format("r{}", val)); }
 };
 
-struct Load : Opcode {
+struct Load : Instruction {
   size_t dst;
   size_t ptr;
 
   Load(size_t dst, size_t ptr)
-      : Opcode(OpcodeType::OpLoad, "load"), dst(dst), ptr(ptr) {}
+      : Instruction(OpcodeType::OpLoad, "load"), dst(dst), ptr(ptr) {}
 
   string toString() const override {
     return fmt2(std::format("r{}", dst), std::format("r{}", ptr));
   }
 };
 
-struct Store : Opcode {
+struct Store : Instruction {
   size_t val;
   size_t ptr;
 
   Store(size_t val, size_t ptr)
-      : Opcode(OpcodeType::OpStore, "store"), val(val), ptr(ptr) {}
+      : Instruction(OpcodeType::OpStore, "store"), val(val), ptr(ptr) {}
 
   string toString() const override {
     return fmt2(std::format("r{}", val), std::format("r{}", ptr));
   }
 };
 
-struct Alloc : Opcode {
+struct Alloc : Instruction {
   size_t dst;
   uint64_t size;
 
   Alloc(size_t dst, uint64_t size)
-      : Opcode(OpcodeType::OpAlloc, "alloc"), dst(dst), size(size) {}
+      : Instruction(OpcodeType::OpAlloc, "alloc"), dst(dst), size(size) {}
 
   string toString() const override {
     return fmt2(std::format("r{}", dst), std::format("{}", size));
   }
 };
 
-struct Mov : Opcode {
+struct Mov : Instruction {
   size_t dst;
   size_t src;
 
   Mov(size_t dst, size_t src)
-      : Opcode(OpcodeType::OpMov, "mov"), dst(dst), src(src) {}
+      : Instruction(OpcodeType::OpMov, "mov"), dst(dst), src(src) {}
 
   string toString() const override {
     return fmt2(std::format("r{}", dst), std::format("r{}", src));
   }
 };
 
-struct MovI : Opcode {
+struct MovI : Instruction {
   size_t dst;
   uint64_t src;
 
   MovI(size_t dst, int64_t src)
-      : Opcode(OpcodeType::OpMovI, "movi"), dst(dst), src(src) {}
+      : Instruction(OpcodeType::OpMovI, "movi"), dst(dst), src(src) {}
 
   string toString() const override {
     return fmt2(std::format("r{}", dst), std::format("{}", src));
   }
 };
 
-struct Block : Opcode {
+struct Block : Instruction {
   size_t id;
-  explicit Block(size_t id) : Opcode(OpcodeType::Block, "block"), id(id) {}
+  explicit Block(size_t id) : Instruction(OpcodeType::Block, "block"), id(id) {}
 
   string toString() const override { return std::format("b{}:", id); }
 };
 
-struct Func : Opcode {
+struct Func : Instruction {
   size_t id;
-  explicit Func(size_t id) : Opcode(OpcodeType::Func, "function"), id(id) {}
+  explicit Func(size_t id)
+      : Instruction(OpcodeType::Func, "function"), id(id) {}
 
   string toString() const override { return std::format("fn{}:", id); }
 };
 
-struct Prepare3 : Opcode {
+struct Prepare3 : Instruction {
   size_t arg1;
   size_t arg2;
   size_t arg3;
 
   Prepare3(size_t arg1, size_t arg2, size_t arg3)
-      : Opcode(OpcodeType::OpPrepare3, "prep3"),
+      : Instruction(OpcodeType::OpPrepare3, "prep3"),
         arg1(arg1),
         arg2(arg2),
         arg3(arg3) {}
@@ -625,55 +642,56 @@ struct Prepare3 : Opcode {
   }
 };
 
-struct Main : Opcode {
-  explicit Main() : Opcode(OpcodeType::Main, "main") {}
+struct Main : Instruction {
+  explicit Main() : Instruction(OpcodeType::Main, "main") {}
 
   string toString() const override { return std::format("main:"); }
 };
 
-struct Err : Opcode {
+struct Err : Instruction {
   string msg;
-  explicit Err(string msg) : Opcode(OpcodeType::Error, "error"), msg(msg) {}
+  explicit Err(string msg)
+      : Instruction(OpcodeType::Error, "error"), msg(msg) {}
 
   string toString() const override { return "  " + msg; }
 };
 
-struct Dummy : Opcode {
-  explicit Dummy() : Opcode(OpcodeType::Dummy, "dummy") {}
+struct Dummy : Instruction {
+  explicit Dummy() : Instruction(OpcodeType::Dummy, "dummy") {}
   string toString() const override { return ""; }
 };
 
-struct Rgb2Lin : Opcode {
+struct Rgb2Lin : Instruction {
   size_t dst;
   size_t src;
 
   Rgb2Lin(size_t dst, size_t src)
-      : Opcode(OpcodeType::OpRgb2Lin, "rgb2lin"), dst(dst), src(src) {}
+      : Instruction(OpcodeType::OpRgb2Lin, "rgb2lin"), dst(dst), src(src) {}
 
   string toString() const override {
     return fmt2(std::format("r{}", dst), std::format("r{}", src));
   }
 };
 
-struct Lin2Rgb : Opcode {
+struct Lin2Rgb : Instruction {
   size_t dst;
   size_t src;
 
   Lin2Rgb(size_t dst, size_t src)
-      : Opcode(OpcodeType::OpLin2Rgb, "lin2rgb"), dst(dst), src(src) {}
+      : Instruction(OpcodeType::OpLin2Rgb, "lin2rgb"), dst(dst), src(src) {}
 
   string toString() const override {
     return fmt2(std::format("r{}", dst), std::format("r{}", src));
   }
 };
 
-struct Gep : Opcode {
+struct Gep : Instruction {
   size_t dst;
   size_t ptr;
   size_t idx;
 
   Gep(size_t dst, size_t ptr, size_t idx)
-      : Opcode(OpcodeType::OpGep, "gep"), dst(dst), ptr(ptr), idx(idx) {}
+      : Instruction(OpcodeType::OpGep, "gep"), dst(dst), ptr(ptr), idx(idx) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", ptr),
@@ -681,13 +699,13 @@ struct Gep : Opcode {
   }
 };
 
-struct Gep8 : Opcode {
+struct Gep8 : Instruction {
   size_t dst;
   size_t ptr;
   size_t idx;
 
   Gep8(size_t dst, size_t ptr, size_t idx)
-      : Opcode(OpcodeType::OpGep8, "gep8"), dst(dst), ptr(ptr), idx(idx) {}
+      : Instruction(OpcodeType::OpGep8, "gep8"), dst(dst), ptr(ptr), idx(idx) {}
 
   string toString() const override {
     return fmt3(std::format("r{}", dst), std::format("r{}", ptr),
@@ -695,13 +713,13 @@ struct Gep8 : Opcode {
   }
 };
 
-struct GepI : Opcode {
+struct GepI : Instruction {
   size_t dst;
   size_t ptr;
   int64_t offset;
 
   GepI(size_t dst, size_t ptr, int64_t offset)
-      : Opcode(OpcodeType::OpGepI, "gepi"),
+      : Instruction(OpcodeType::OpGepI, "gepi"),
         dst(dst),
         ptr(ptr),
         offset(offset) {}
@@ -712,13 +730,13 @@ struct GepI : Opcode {
   }
 };
 
-struct GepG : Opcode {
+struct GepG : Instruction {
   size_t dst;
   size_t globalId;
   size_t idx;
 
   GepG(size_t dst, size_t globalId, size_t idx)
-      : Opcode(OpcodeType::OpGepG, "gepg"),
+      : Instruction(OpcodeType::OpGepG, "gepg"),
         dst(dst),
         globalId(globalId),
         idx(idx) {}
@@ -728,3 +746,5 @@ struct GepG : Opcode {
                 std::format("r{}", idx));
   }
 };
+
+}  // namespace isa

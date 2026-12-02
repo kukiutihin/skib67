@@ -13,6 +13,7 @@
 #include "config.h"
 #include "interpreter.h"
 #include "parser.h"
+#include "skibasmgen.h"
 #include "skibytecode.h"
 #include "typechecker.h"
 
@@ -66,6 +67,9 @@ int main(int argc, char* argv[]) {
         auto outPath = std::filesystem::current_path() / outName;
         writeToFile(outPath.string(), s.str());
       }
+
+      // SkibasmGenerator asmgen;
+      // auto skibasm = asmgen.generate(bytecode);
     }
 
   } catch (const std::exception& err) {
