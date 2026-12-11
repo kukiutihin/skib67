@@ -16,7 +16,7 @@
 
 namespace {
 
-Bytecode compileSource(std::string_view src) {
+bc::Bytecode compileSource(std::string_view src) {
   static std::size_t counter = 0;
   auto path = std::filesystem::temp_directory_path() /
               ("skibc_test_" + std::to_string(counter++) + ".skib67");
@@ -46,7 +46,7 @@ Bytecode compileSource(std::string_view src) {
   return bcgen.compile(*res);
 }
 
-const std::vector<bc::Instruction>* findSection(const Bytecode& bc,
+const std::vector<bc::Instruction>* findSection(const bc::Bytecode& bc,
                                                 std::string_view prefix) {
   for (const auto& sec : bc.code) {
     if (!sec.empty()) {

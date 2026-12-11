@@ -1,323 +1,840 @@
-global:
-    glo1      "colors"
-
-extern:
-    ext5      "simPutPixel"
-    ext6      "simHasClick"
-    ext7      "simGetClick"
-    ext8      "simFlush"
 
 main:
+  mov       r0      512
+  mov       [0]     r0
+  mov       r0      256
+  mov       [8]     r0
+  mov       r0      90
+  mov       [16]    r0
+  mov       r0      30
+  mov       [24]    r0
+  mov       r0      10
+  mov       [32]    r0
+  mov       r0      10
+  mul       r0      r0      8
+  alc       r0      r0
+  mov       r1      0
+  mov       r2      4
+  mul       r1      r1      8
+  add       r1      r0      r1
+  st        r1      r2
+  mov       r1      1
+  mov       r2      1444665
+  mul       r1      r1      8
+  add       r1      r0      r1
+  st        r1      r2
+  mov       r1      2
+  mov       r2      4328040
+  mul       r1      r1      8
+  add       r1      r0      r1
+  st        r1      r2
+  mov       r1      3
+  mov       r2      6952814
+  mul       r1      r1      8
+  add       r1      r0      r1
+  st        r1      r2
+  mov       r1      4
+  mov       r2      9643623
+  mul       r1      r1      8
+  add       r1      r0      r1
+  st        r1      r2
+  mov       r1      5
+  mov       r2      12203605
+  mul       r1      r1      8
+  add       r1      r0      r1
+  st        r1      r2
+  mov       r1      6
+  mov       r2      14504250
+  mul       r1      r1      8
+  add       r1      r0      r1
+  st        r1      r2
+  mov       r1      7
+  mov       r2      15955986
+  mul       r1      r1      8
+  add       r1      r0      r1
+  st        r1      r2
+  mov       r1      8
+  mov       r2      16557322
+  mul       r1      r1      8
+  add       r1      r0      r1
+  st        r1      r2
+  mov       r1      9
+  mov       r2      16181408
+  mul       r1      r1      8
+  add       r1      r0      r1
+  st        r1      r2
+  mov       [40]    r0
+  call      (0)     simInit
+  call      (0)     app#7
+  call      (0)     simExit
+  ret       
 
-b1:
-    alloc     r0      2359296
-    alloc     r1      2359296
-    jmp       b2
+interpolate#0:
+  mov       r0      (0)
+  mov       r1      16
+  ushr      r0      r0      r1
+  mov       r1      255
+  and       r0      r0      r1
+  r2l       r0
+  mov       (24)    r0
+  mov       r0      (0)
+  mov       r1      8
+  ushr      r0      r0      r1
+  mov       r1      255
+  and       r0      r0      r1
+  r2l       r0
+  mov       (32)    r0
+  mov       r0      (0)
+  mov       r1      255
+  and       r0      r0      r1
+  r2l       r0
+  mov       (40)    r0
+  mov       r0      (8)
+  mov       r1      16
+  ushr      r0      r0      r1
+  mov       r1      255
+  and       r0      r0      r1
+  r2l       r0
+  mov       (48)    r0
+  mov       r0      (8)
+  mov       r1      8
+  ushr      r0      r0      r1
+  mov       r1      255
+  and       r0      r0      r1
+  r2l       r0
+  mov       (56)    r0
+  mov       r0      (8)
+  mov       r1      255
+  and       r0      r0      r1
+  r2l       r0
+  mov       (64)    r0
+  mov       r0      (48)
+  mov       r1      (24)
+  fsub      r0      r0      r1
+  mov       r1      (16)
+  fmul      r0      r0      r1
+  mov       r1      (24)
+  fadd      r0      r0      r1
+  l2r       r0
+  mov       (72)    r0
+  mov       r0      (56)
+  mov       r1      (32)
+  fsub      r0      r0      r1
+  mov       r1      (16)
+  fmul      r0      r0      r1
+  mov       r1      (32)
+  fadd      r0      r0      r1
+  l2r       r0
+  mov       (80)    r0
+  mov       r0      (64)
+  mov       r1      (40)
+  fsub      r0      r0      r1
+  mov       r1      (16)
+  fmul      r0      r0      r1
+  mov       r1      (40)
+  fadd      r0      r0      r1
+  l2r       r0
+  mov       (88)    r0
+  mov       r0      (72)
+  mov       r1      16
+  shl       r0      r0      r1
+  mov       r1      (80)
+  mov       r2      8
+  shl       r1      r1      r2
+  or        r0      r0      r1
+  mov       r1      (88)
+  or        r0      r0      r1
+  mov       r14     r0
+  ret       
 
-b2:
-    callev    r2      ext6
-    ieqi      r3      r2      0
-    cjmp      r3      b8      b3
+colorByTemp#1:
+  mov       r0      (0)
+  mov       r1      100
+  fge       r0      r0      r1
+  cjmpz     r0      else#53
+  mov       r0      [40]
+  mov       r1      [32]
+  mov       r2      1
+  sub       r1      r1      r2
+  mul       r1      r1      8
+  add       r0      r0      r1
+  ld        r0      r0
+  jmp       next#51
 
-b3:
-    callev    r4      ext7
-    lshri     r2      r4      16
-    andi      r3      r4      65535
-    movi      r4      30
-    movi      r5      0
-    jmp       b4
+else#53:
+  mov       r0      0
+  mov       r1      (0)
+  mov       r2      100
+  mov       (48)    r2
+  mov       (40)    r1
+  call      (40)    fmin
+  mov       r1      r14
+  mov       (48)    r1
+  mov       (40)    r0
+  call      (40)    fmax
+  mov       r0      r14
+  mov       r1      100
+  fdiv      r0      r0      r1
+  mov       r1      9
+  fmul      r0      r0      r1
+  mov       (8)     r0
+  mov       r0      (8)
+  mov       (40)    r0
+  call      (40)    f2ui
+  mov       r0      r14
+  mov       (16)    r0
+  mov       r0      [40]
+  mov       r1      (16)
+  mul       r1      r1      8
+  add       r0      r0      r1
+  ld        r0      r0
+  mov       (24)    r0
+  mov       r0      [40]
+  mov       r1      (16)
+  mov       r2      1
+  add       r1      r1      r2
+  mul       r1      r1      8
+  add       r0      r0      r1
+  ld        r0      r0
+  mov       (32)    r0
+  mov       r0      (24)
+  mov       r1      (32)
+  mov       r2      (8)
+  mov       r3      (16)
+  ui2fp     r3
+  fsub      r2      r2      r3
+  mov       (56)    r2
+  mov       (48)    r1
+  mov       (40)    r0
+  call      (40)    interpolate#0
+  mov       r0      r14
 
-b4:
-    add       r6      r5      r2
-    sub       r7      r2      r5
-    add       r8      r5      r3
-    muli      r9      r8      1536
-    lshri     r10     r9      1
-    gep8      r8      r1      r10
-    sub       r9      r3      r5
-    muli      r10     r9      1536
-    lshri     r11     r10     1
-    gep8      r9      r1      r11
-    mul       r10     r5      r5
-    mov       r11     r4
-    jmp       b5
+next#51:
+  mov       r14     r0
+  ret       
 
-b5:
-    add       r12     r11     r3
-    muli      r13     r12     1536
-    lshri     r13     r13     1
-    gep8      r12     r1      r13
-    gep8      r14     r12     r6
-    load      r15     r14
-    faddi     r15     r15     90
-    store     r15     r14
-    sub       r13     r3      r11
-    muli      r13     r13     1536
-    lshri     r13     r13     1
-    gep8      r13     r1      r13
-    gep8      r14     r13     r6
-    load      r15     r14
-    faddi     r15     r15     90
-    store     r15     r14
-    gep8      r14     r12     r7
-    load      r15     r14
-    faddi     r15     r15     90
-    store     r15     r14
-    gep8      r14     r13     r7
-    load      r15     r14
-    faddi     r15     r15     90
-    store     r15     r14
-    add       r12     r11     r2
-    gep8      r14     r8      r12
-    load      r15     r14
-    faddi     r15     r15     90
-    store     r15     r14
-    gep8      r14     r9      r12
-    load      r15     r14
-    faddi     r15     r15     90
-    store     r15     r14
-    sub       r12     r2      r11
-    gep8      r14     r8      r12
-    load      r15     r14
-    faddi     r15     r15     90
-    store     r15     r14
-    gep8      r14     r9      r12
-    load      r15     r14
-    faddi     r15     r15     90
-    store     r15     r14
-    addi      r4      r11     -1
-    mul       r12     r4      r4
-    add       r13     r12     r10
-    ilti      r14     r13     900
-    mov       r11     r4
-    cjmp      r14     b6      b5
+calcTemp#2:
+  mov       r0      (16)
+  mov       r1      (8)
+  mov       r2      [0]
+  mul       r1      r1      r2
+  mov       r2      (0)
+  add       r1      r1      r2
+  mul       r1      r1      8
+  add       r0      r0      r1
+  ld        r0      r0
+  mov       (24)    r0
+  mov       r0      (8)
+  mov       r1      0
+  ugt       r0      r0      r1
+  cjmpz     r0      else#75
+  mov       r0      (16)
+  mov       r1      (8)
+  mov       r2      1
+  sub       r1      r1      r2
+  mov       r2      [0]
+  mul       r1      r1      r2
+  mov       r2      (0)
+  add       r1      r1      r2
+  mul       r1      r1      8
+  add       r0      r0      r1
+  ld        r0      r0
+  jmp       store#73
 
-b6:
-    addi      r12     r5      1
-    ilt       r13     r12     r4
-    mov       r5      r12
-    cjmp      r13     b4      b7
+else#75:
+  mov       r0      (24)
 
-b7:
-    callev    r4      ext6
-    ieqi      r2      r4      0
-    cjmp      r2      b8      b3
+store#73:
+  mov       (32)    r0
+  mov       r0      (8)
+  mov       r1      [8]
+  mov       r2      1
+  sub       r1      r1      r2
+  ult       r0      r0      r1
+  cjmpz     r0      else#81
+  mov       r0      (16)
+  mov       r1      (8)
+  mov       r2      1
+  add       r1      r1      r2
+  mov       r2      [0]
+  mul       r1      r1      r2
+  mov       r2      (0)
+  add       r1      r1      r2
+  mul       r1      r1      8
+  add       r0      r0      r1
+  ld        r0      r0
+  jmp       store#79
 
-b8:
-    movi      r3      0
-    jmp       b9
+else#81:
+  mov       r0      (24)
 
-b9:
-    muli      r2      r3      1536
-    lshri     r4      r2      1
-    gep8      r5      r1      r4
-    ieqi      r6      r3      0
-    muli      r4      r3      6144
-    gep       r7      r0      r4
-    addi      r8      r2      -1536
-    lshri     r4      r8      1
-    gep8      r9      r1      r4
-    ieqi      r8      r3      383
-    addi      r4      r2      1536
-    lshri     r10     r4      1
-    gep8      r2      r1      r10
-    load      r4      r5
-    mov       r12     r4
-    cjmp      r6      b11     b10
+store#79:
+  mov       (40)    r0
+  mov       r0      (0)
+  mov       r1      0
+  ugt       r0      r0      r1
+  cjmpz     r0      else#87
+  mov       r0      (16)
+  mov       r1      (8)
+  mov       r2      [0]
+  mul       r1      r1      r2
+  mov       r2      (0)
+  add       r1      r1      r2
+  mov       r2      1
+  sub       r1      r1      r2
+  mul       r1      r1      8
+  add       r0      r0      r1
+  ld        r0      r0
+  jmp       store#85
 
-b10:
-    load      r12     r9
-    mov       r13     r4
-    cjmp      r8      b12     b11
+else#87:
+  mov       r0      (24)
 
-b11:
-    load      r11     r2
-    mov       r13     r11
-    jmp       b12
+store#85:
+  mov       (48)    r0
+  mov       r0      (0)
+  mov       r1      [0]
+  mov       r2      1
+  sub       r1      r1      r2
+  ult       r0      r0      r1
+  cjmpz     r0      else#92
+  mov       r0      (16)
+  mov       r1      (8)
+  mov       r2      [0]
+  mul       r1      r1      r2
+  mov       r2      (0)
+  add       r1      r1      r2
+  mov       r2      1
+  add       r1      r1      r2
+  mul       r1      r1      8
+  add       r0      r0      r1
+  ld        r0      r0
+  jmp       store#90
 
-b12:
-    gepi      r10     r5      8
-    load      r10     r10
-    fadd      r11     r12     r13
-    fadd      r11     r4      r11
-    fadd      r12     r10     r11
-    fmuli     r11     r4      -4.0
-    fadd      r11     r11     r12
-    fmuli     r10     r11     0.25
-    fadd      r10     r10     r4
-    store     r10     r7
-    movi      r15     1
-    jmp       b17
+else#92:
+  mov       r0      (24)
 
-b13:
-    gepi      r10     r5      6136
-    load      r4      r10
-    mov       r12     r4
-    cjmp      r6      b15     b14
+store#90:
+  mov       (56)    r0
+  mov       r0      (24)
+  mov       r1      0.25
+  mov       r2      (32)
+  mov       r3      (40)
+  fadd      r2      r2      r3
+  mov       r3      (48)
+  fadd      r2      r2      r3
+  mov       r3      (56)
+  fadd      r2      r2      r3
+  mov       r3      4
+  mov       r4      (24)
+  fmul      r3      r3      r4
+  fsub      r2      r2      r3
+  fmul      r1      r1      r2
+  fadd      r0      r0      r1
+  mov       r14     r0
+  ret       
 
-b14:
-    gepi      r10     r9      6136
-    load      r12     r10
-    mov       r13     r4
-    cjmp      r8      b16     b15
+recalculateField#3:
+  mov       r0      (0)
+  mov       r1      (8)
+  mov       r2      0
+  mov       (32)    r2
+  mov       (24)    r1
+  mov       (16)    r0
+  call      (16)    f#111
+  ret       
 
-b15:
-    gepi      r10     r2      6136
-    load      r11     r10
-    mov       r13     r11
-    jmp       b16
+g#97:
+  mov       r0      (16)
+  mov       r1      [0]
+  uge       r0      r0      r1
+  cjmpz     r0      else#100
+  jmp       next#98
 
-b16:
-    gepi      r10     r5      6128
-    load      r11     r10
-    fadd      r12     r12     r13
-    fadd      r10     r12     r11
-    fadd      r12     r10     r4
-    fmuli     r11     r4      -4.0
-    fadd      r11     r11     r12
-    fmuli     r10     r11     0.25
-    fadd      r10     r10     r4
-    gepi      r4      r7      6136
-    store     r10     r4
-    addi      r10     r3      1
-    ieqi      r4      r10     384
-    mov       r3      r10
-    cjmp      r4      b21     b9
+else#100:
+  mov       r0      (16)
+  mov       r1      (24)
+  mov       r2      (8)
+  mov       (56)    r2
+  mov       (48)    r1
+  mov       (40)    r0
+  call      (40)    calcTemp#2
+  mov       r0      r14
+  mov       (32)    r0
+  mov       r0      (0)
+  mov       r1      (24)
+  mov       r2      [0]
+  mul       r1      r1      r2
+  mov       r2      (16)
+  add       r1      r1      r2
+  mov       r2      (32)
+  mul       r1      r1      8
+  add       r1      r0      r1
+  st        r1      r2
+  mov       r0      (0)
+  mov       r1      (8)
+  mov       r2      (16)
+  mov       r3      1
+  add       r2      r2      r3
+  mov       r3      (24)
+  mov       (64)    r3
+  mov       (56)    r2
+  mov       (48)    r1
+  mov       (40)    r0
+  call      (40)    g#97
 
-b17:
-    gep8      r10     r5      r15
-    load      r4      r10
-    mov       r12     r4
-    cjmp      r6      b19     b18
+next#98:
+  ret       
 
-b18:
-    gep8      r11     r9      r15
-    load      r12     r11
-    mov       r13     r4
-    cjmp      r8      b20     b19
+f#111:
+  mov       r0      (16)
+  mov       r1      [8]
+  uge       r0      r0      r1
+  cjmpz     r0      else#114
+  jmp       next#112
 
-b19:
-    gep8      r11     r2      r15
-    load      r11     r11
-    mov       r13     r11
-    jmp       b20
+else#114:
+  mov       r0      (8)
+  mov       r1      (0)
+  mov       r2      0
+  mov       r3      (16)
+  mov       (48)    r3
+  mov       (40)    r2
+  mov       (32)    r1
+  mov       (24)    r0
+  call      (24)    g#97
+  mov       r0      (0)
+  mov       r1      (8)
+  mov       r2      (16)
+  mov       r3      1
+  add       r2      r2      r3
+  mov       (40)    r2
+  mov       (32)    r1
+  mov       (24)    r0
+  call      (24)    f#111
 
-b20:
-    gepi      r11     r10     -8
-    load      r11     r11
-    gepi      r14     r10     8
-    load      r14     r14
-    fadd      r12     r12     r13
-    fadd      r12     r12     r11
-    fadd      r12     r12     r14
-    fmuli     r11     r4      -4.0
-    fadd      r11     r11     r12
-    fmuli     r11     r11     0.25
-    fadd      r11     r11     r4
-    gep8      r12     r7      r15
-    store     r11     r12
-    addi      r15     r15     1
-    ieqi      r12     r15     767
-    cjmp      r12     b13     b17
+next#112:
+  ret       
 
-b21:
-    movi      r3      0
-    jmp       b212
+drawField#4:
+  mov       r0      (0)
+  mov       r1      0
+  mov       (16)    r1
+  mov       (8)     r0
+  call      (8)     f#137
+  ret       
 
-b212:
-    muli      r4      r3      6144
-    gep       r2      r0      r4
-    movi      r4      0
-    jmp       b23
+g#123:
+  mov       r0      (8)
+  mov       r1      [0]
+  uge       r0      r0      r1
+  cjmpz     r0      else#126
+  jmp       next#124
 
-b22:
-    addi      r5      r3      1
-    ieqi      r6      r5      384
-    mov       r3      r5
-    cjmp      r6      b26     b212
+else#126:
+  mov       r0      (8)
+  mov       r1      (16)
+  mov       r2      (0)
+  mov       r3      (16)
+  mov       r4      [0]
+  mul       r3      r3      r4
+  mov       r4      (8)
+  add       r3      r3      r4
+  mul       r3      r3      8
+  add       r2      r2      r3
+  ld        r2      r2
+  mov       (24)    r2
+  call      (24)    colorByTemp#1
+  mov       r2      r14
+  mov       (40)    r2
+  mov       (32)    r1
+  mov       (24)    r0
+  call      (24)    simPutPixel
+  mov       r0      (0)
+  mov       r1      (8)
+  mov       r2      1
+  add       r1      r1      r2
+  mov       r2      (16)
+  mov       (40)    r2
+  mov       (32)    r1
+  mov       (24)    r0
+  call      (24)    g#123
 
-b23:
-    gep8      r5      r2      r4
-    load      r5      r5
-    flti      r7      r5      100
-    movi      r6      15955986
-    cjmp      r7      b24     b25
+next#124:
+  ret       
 
-b24:
-    flti      r7      r5      0
-    cjmp      r7      b240    b241
+f#137:
+  mov       r0      (8)
+  mov       r1      [8]
+  uge       r0      r0      r1
+  cjmpz     r0      else#140
+  jmp       next#138
 
-b240:
-    movi      r5      0
-    jmp       b241
+else#140:
+  mov       r0      (0)
+  mov       r1      0
+  mov       r2      (8)
+  mov       (32)    r2
+  mov       (24)    r1
+  mov       (16)    r0
+  call      (16)    g#123
+  mov       r0      (0)
+  mov       r1      (8)
+  mov       r2      1
+  add       r1      r1      r2
+  mov       (24)    r1
+  mov       (16)    r0
+  call      (16)    f#137
 
-b241:
-    fdivi     r5      r5      10
-    fptoui    r7      r5
-    gepg      r8      glo1    r7
-    load      r8      r8
-    addi      r9      r7      1
-    gepg      r10     glo1    r9
-    load      r10     r10
-    uitofp    r9      r7
-    fsub      r11     r5      r9
-    prep3     r8      r10     r11
-    callv     r6      fn1
-    jmp       b25
+next#138:
+  ret       
 
-b25:
-    prep3     r4      r3      r6
-    calle     ext5
-    addi      r4      r4      1
-    ieqi      r7      r4      768
-    cjmp      r7      b22     b23
+addObjectCircle#5:
+  mov       r0      (0)
+  mov       r1      16
+  sshr      r0      r0      r1
+  mov       (16)    r0
+  mov       r0      (0)
+  mov       r1      65535
+  and       r0      r0      r1
+  mov       (24)    r0
+  mov       r0      (24)
+  mov       r1      (16)
+  mov       r2      (8)
+  mov       r3      0
+  mov       r4      [24]
+  mov       (64)    r4
+  mov       (56)    r3
+  mov       (48)    r2
+  mov       (40)    r1
+  mov       (32)    r0
+  call      (32)    outer#212
+  ret       
 
-b26:
-    calle     ext8
-    mov       r2      r0
-    mov       r0      r1
-    mov       r1      r2
-    jmp       b2
+inner#151:
+  mov       r0      (16)
+  mov       r1      (32)
+  add       r0      r0      r1
+  mov       r1      [0]
+  mul       r0      r0      r1
+  mov       r1      (8)
+  mov       r2      (24)
+  add       r1      r1      r2
+  add       r0      r0      r1
+  mov       (40)    r0
+  mov       r0      (16)
+  mov       r1      (32)
+  sub       r0      r0      r1
+  mov       r1      [0]
+  mul       r0      r0      r1
+  mov       r1      (8)
+  mov       r2      (24)
+  add       r1      r1      r2
+  add       r0      r0      r1
+  mov       (48)    r0
+  mov       r0      (16)
+  mov       r1      (32)
+  add       r0      r0      r1
+  mov       r1      [0]
+  mul       r0      r0      r1
+  mov       r1      (8)
+  mov       r2      (24)
+  sub       r1      r1      r2
+  add       r0      r0      r1
+  mov       (56)    r0
+  mov       r0      (16)
+  mov       r1      (32)
+  sub       r0      r0      r1
+  mov       r1      [0]
+  mul       r0      r0      r1
+  mov       r1      (8)
+  mov       r2      (24)
+  sub       r1      r1      r2
+  add       r0      r0      r1
+  mov       (64)    r0
+  mov       r0      (16)
+  mov       r1      (24)
+  add       r0      r0      r1
+  mov       r1      [0]
+  mul       r0      r0      r1
+  mov       r1      (8)
+  mov       r2      (32)
+  add       r1      r1      r2
+  add       r0      r0      r1
+  mov       (72)    r0
+  mov       r0      (16)
+  mov       r1      (24)
+  sub       r0      r0      r1
+  mov       r1      [0]
+  mul       r0      r0      r1
+  mov       r1      (8)
+  mov       r2      (32)
+  add       r1      r1      r2
+  add       r0      r0      r1
+  mov       (80)    r0
+  mov       r0      (16)
+  mov       r1      (24)
+  add       r0      r0      r1
+  mov       r1      [0]
+  mul       r0      r0      r1
+  mov       r1      (8)
+  mov       r2      (32)
+  sub       r1      r1      r2
+  add       r0      r0      r1
+  mov       (88)    r0
+  mov       r0      (16)
+  mov       r1      (24)
+  sub       r0      r0      r1
+  mov       r1      [0]
+  mul       r0      r0      r1
+  mov       r1      (8)
+  mov       r2      (32)
+  sub       r1      r1      r2
+  add       r0      r0      r1
+  mov       (96)    r0
+  mov       r0      (0)
+  mov       r1      (40)
+  mov       r2      (0)
+  mov       r3      (40)
+  mul       r3      r3      8
+  add       r2      r2      r3
+  ld        r2      r2
+  mov       r3      [16]
+  ui2fp     r3
+  fadd      r2      r2      r3
+  mul       r1      r1      8
+  add       r1      r0      r1
+  st        r1      r2
+  mov       r0      (0)
+  mov       r1      (48)
+  mov       r2      (0)
+  mov       r3      (48)
+  mul       r3      r3      8
+  add       r2      r2      r3
+  ld        r2      r2
+  mov       r3      [16]
+  ui2fp     r3
+  fadd      r2      r2      r3
+  mul       r1      r1      8
+  add       r1      r0      r1
+  st        r1      r2
+  mov       r0      (0)
+  mov       r1      (56)
+  mov       r2      (0)
+  mov       r3      (56)
+  mul       r3      r3      8
+  add       r2      r2      r3
+  ld        r2      r2
+  mov       r3      [16]
+  ui2fp     r3
+  fadd      r2      r2      r3
+  mul       r1      r1      8
+  add       r1      r0      r1
+  st        r1      r2
+  mov       r0      (0)
+  mov       r1      (64)
+  mov       r2      (0)
+  mov       r3      (64)
+  mul       r3      r3      8
+  add       r2      r2      r3
+  ld        r2      r2
+  mov       r3      [16]
+  ui2fp     r3
+  fadd      r2      r2      r3
+  mul       r1      r1      8
+  add       r1      r0      r1
+  st        r1      r2
+  mov       r0      (0)
+  mov       r1      (72)
+  mov       r2      (0)
+  mov       r3      (72)
+  mul       r3      r3      8
+  add       r2      r2      r3
+  ld        r2      r2
+  mov       r3      [16]
+  ui2fp     r3
+  fadd      r2      r2      r3
+  mul       r1      r1      8
+  add       r1      r0      r1
+  st        r1      r2
+  mov       r0      (0)
+  mov       r1      (80)
+  mov       r2      (0)
+  mov       r3      (80)
+  mul       r3      r3      8
+  add       r2      r2      r3
+  ld        r2      r2
+  mov       r3      [16]
+  ui2fp     r3
+  fadd      r2      r2      r3
+  mul       r1      r1      8
+  add       r1      r0      r1
+  st        r1      r2
+  mov       r0      (0)
+  mov       r1      (88)
+  mov       r2      (0)
+  mov       r3      (88)
+  mul       r3      r3      8
+  add       r2      r2      r3
+  ld        r2      r2
+  mov       r3      [16]
+  ui2fp     r3
+  fadd      r2      r2      r3
+  mul       r1      r1      8
+  add       r1      r0      r1
+  st        r1      r2
+  mov       r0      (0)
+  mov       r1      (96)
+  mov       r2      (0)
+  mov       r3      (96)
+  mul       r3      r3      8
+  add       r2      r2      r3
+  ld        r2      r2
+  mov       r3      [16]
+  ui2fp     r3
+  fadd      r2      r2      r3
+  mul       r1      r1      8
+  add       r1      r0      r1
+  st        r1      r2
+  mov       r0      (32)
+  mov       r1      0
+  eq        r0      r0      r1
+  cjmpz     r0      else#202
+  mov       r0      0
+  jmp       next#152
 
-fn1:
+else#202:
+  mov       r0      (24)
+  mov       r1      (24)
+  mul       r0      r0      r1
+  mov       r1      (32)
+  mov       r2      1
+  sub       r1      r1      r2
+  mov       r2      (32)
+  mov       r3      1
+  sub       r2      r2      r3
+  mul       r1      r1      r2
+  add       r0      r0      r1
+  mov       r1      [24]
+  mov       r2      [24]
+  mul       r1      r1      r2
+  ult       r0      r0      r1
+  cjmpz     r0      else#207
+  mov       r0      (32)
+  jmp       next#152
 
-b1:
-    lshri     r0      r13     16
-    andi      r0      r0      255
-    rgb2lin   r1      r0
-    lshri     r0      r13     8
-    andi      r0      r0      255
-    rgb2lin   r0      r0
-    andi      r4      r13     255
-    rgb2lin   r4      r4
-    lshri     r2      r14     16
-    andi      r2      r2      255
-    rgb2lin   r2      r2
-    lshri     r3      r14     8
-    andi      r3      r3      255
-    rgb2lin   r3      r3
-    andi      r7      r14     255
-    rgb2lin   r7      r7
-    fsub      r8      r2      r1
-    fmul      r8      r8      r15
-    fadd      r5      r8      r1
-    lin2rgb   r5      r5
-    fsub      r8      r3      r0
-    fmul      r8      r8      r15
-    fadd      r1      r8      r0
-    lin2rgb   r1      r1
-    fsub      r8      r7      r4
-    fmul      r8      r8      r15
-    fadd      r0      r8      r4
-    lin2rgb   r0      r0
-    fmuli     r3      r1      255
-    fptoui    r2      r3
-    fmuli     r1      r5      255
-    fptoui    r4      r1
-    fmuli     r3      r0      255
-    fptoui    r1      r3
-    shli      r0      r4      16
-    shli      r2      r2      8
-    or        r2      r2      r0
-    or        r3      r2      r1
-    retv      r3
+else#207:
+  mov       r0      (0)
+  mov       r1      (8)
+  mov       r2      (16)
+  mov       r3      (24)
+  mov       r4      (32)
+  mov       r5      1
+  sub       r4      r4      r5
+  mov       (136)   r4
+  mov       (128)   r3
+  mov       (120)   r2
+  mov       (112)   r1
+  mov       (104)   r0
+  call      (104)   inner#151
+  mov       r0      r14
+
+next#152:
+  mov       r14     r0
+  ret       
+
+outer#212:
+  mov       r0      (24)
+  mov       r1      (32)
+  uge       r0      r0      r1
+  cjmpz     r0      else#215
+  jmp       next#213
+
+else#215:
+  mov       r0      (16)
+  mov       r1      (8)
+  mov       r2      (0)
+  mov       r3      (24)
+  mov       r4      (32)
+  mov       (80)    r4
+  mov       (72)    r3
+  mov       (64)    r2
+  mov       (56)    r1
+  mov       (48)    r0
+  call      (48)    inner#151
+  mov       r0      r14
+  mov       (40)    r0
+  mov       r0      (0)
+  mov       r1      (8)
+  mov       r2      (16)
+  mov       r3      (24)
+  mov       r4      1
+  add       r3      r3      r4
+  mov       r4      (40)
+  mov       (80)    r4
+  mov       (72)    r3
+  mov       (64)    r2
+  mov       (56)    r1
+  mov       (48)    r0
+  call      (48)    outer#212
+
+next#213:
+  ret       
+
+handleClick#6:
+  call      (8)     simHasClick
+  mov       r0      r14
+  cjmpz     r0      next#225
+  call      (8)     simGetClick
+  mov       r0      r14
+  mov       r1      (0)
+  mov       (16)    r1
+  mov       (8)     r0
+  call      (8)     addObjectCircle#5
+  mov       r0      (0)
+  mov       (8)     r0
+  call      (8)     handleClick#6
+  jmp       next#225
+
+next#225:
+  ret       
+
+app#7:
+  mov       r0      [0]
+  mov       r1      [8]
+  mul       r0      r0      r1
+  mul       r0      r0      8
+  alc       r0      r0
+  mov       (0)     r0
+  mov       r0      [0]
+  mov       r1      [8]
+  mul       r0      r0      r1
+  mul       r0      r0      8
+  alc       r0      r0
+  mov       (8)     r0
+  mov       r0      (0)
+  mov       r1      (8)
+  mov       (24)    r1
+  mov       (16)    r0
+  call      (16)    f#238
+  ret       
+
+f#238:
+  mov       r0      (0)
+  mov       (16)    r0
+  call      (16)    handleClick#6
+  mov       r0      (8)
+  mov       (16)    r0
+  call      (16)    drawField#4
+  call      (16)    simFlush
+  mov       r0      (0)
+  mov       r1      (8)
+  mov       (24)    r1
+  mov       (16)    r0
+  call      (16)    recalculateField#3
+  mov       r0      (8)
+  mov       r1      (0)
+  mov       (24)    r1
+  mov       (16)    r0
+  call      (16)    f#238
+  ret       

@@ -16,19 +16,16 @@
 #include "skibytecode.h"
 #include "typechecker.h"
 
+using std::size_t;
 using std::string;
 using std::string_view;
-using std::size_t;
-
-struct Bytecode {
-  std::vector<std::vector<bc::Instruction>> code;
-};
 
 struct FunctionInfo {
   const FuncDecl* func;
   string ident;
   std::optional<size_t> definedInFrame;
   std::vector<string_view> usedFromOutside;
+  bool returnsValue = false;
 };
 
 struct Frame {
@@ -62,15 +59,16 @@ class BytecodeCompiler {
   }
 
  public:
-  Bytecode compile(const Program& program) {
+  bc::Bytecode compile(const Program& program) {
     for (const auto& b : kBuiltins)
-      functions.push_back(FunctionInfo{nullptr, string(b.name)});
+      functions.push_back(FunctionInfo{
+          nullptr, string(b.name), {}, {}, b.ret != Derived::Skib});
 
     for (const auto& topDecl : program) visitVariant(topDecl);
     compileMain();
     for (const auto& func : functions | std::views::drop(kBuiltins.size()))
       compileFunc(func);
-    return Bytecode{std::move(code)};
+    return bc::Bytecode{std::move(code)};
   }
 
  private:
@@ -107,7 +105,11 @@ class BytecodeCompiler {
       return;
     }
     functions.push_back(
-        FunctionInfo{&funcDecl, allocateLabel(funcDecl.ident.ident)});
+        FunctionInfo{&funcDecl,
+                     allocateLabel(funcDecl.ident.ident),
+                     {},
+                     {},
+                     !std::holds_alternative<Skib>(funcDecl.type)});
   }
 
   void operator()(const ValDecl& valDecl) { globalValues.push_back(&valDecl); }
@@ -439,7 +441,8 @@ class BytecodeCompiler {
           if ((*this)(call.args[i], lab)) emitCode(bc::Label{lab});
         }
 
-        emitCode(bc::Call{finfo.ident});
+        emitCode(bc::Call{finfo.ident, finfo.returnsValue,
+                          call.args.size() + finfo.usedFromOutside.size()});
         return;
       }
     }
@@ -478,7 +481,8 @@ class BytecodeCompiler {
           else if constexpr (std::is_same_v<T, False>)
             emitCode(bc::Const{0});
           else if constexpr (std::is_same_v<T, FloatLit>)
-            emitCode(bc::Const{std::bit_cast<std::uint64_t>(inner.value)});
+            emitCode(
+                bc::Const{std::bit_cast<std::uint64_t>(inner.value), true});
           else
             emitCode(bc::Const{static_cast<std::uint64_t>(inner.value)});
         },
@@ -683,7 +687,8 @@ class BytecodeCompiler {
   void operator()(const FuncDeclExpr& funcDecl) {
     auto func =
         FunctionInfo{&funcDecl.decl, allocateLabel(funcDecl.decl.ident.ident),
-                     frames.size() - 1, fetchUsedFromScope(funcDecl.decl)};
+                     frames.size() - 1, fetchUsedFromScope(funcDecl.decl),
+                     !std::holds_alternative<Skib>(funcDecl.decl.type)};
 
     functions.push_back(func);
     frames.back().innerFunctions++;

@@ -6,6 +6,11 @@
 #include <sstream>
 #include <string>
 #include <variant>
+#include <vector>
+
+using std::string;
+using std::string_view;
+using std::uint64_t;
 
 namespace bc {
 
@@ -66,7 +71,7 @@ struct Ui2F {};
 struct Not {};
 struct BitNot {};
 
-// x: Int, Uint
+// x: Int
 struct Neg {};
 
 // x: Float
@@ -75,52 +80,54 @@ struct FNeg {};
 // <... -> ..., x>
 // 1 imm (index)
 struct LdGlo {
-  std::uint64_t index;
+  uint64_t index;
 };
 
 struct LdLoc {
-  std::uint64_t index;
+  uint64_t index;
 };
 
 // <..., x -> ..., x>
 // 1 imm (index)
 struct StGlo {
-  std::uint64_t index;
+  uint64_t index;
 };
 
 struct StLoc {
-  std::uint64_t index;
+  uint64_t index;
 };
 
 // <... -> ...>
 // 1 imm (label)
 struct Jmp {
-  std::string label;
+  string label;
 };
 
 // <..., value -> ...>
 // 1 imm (label)
 struct CjmpZ {
-  std::string label;
+  string label;
 };
 
 struct CjmpNz {
-  std::string label;
+  string label;
 };
 
 struct Label {
-  std::string name;
+  string name;
 };
 
 // <..., arg_1, ..., arg_n -> ..., result>
 // 2 imm (offset, argsCount)
 // if offset < 0 then called external function
 struct Call {
-  std::string label;
+  string label;
+  bool returnsValue = false;
+  size_t arguments;
 };
 
 struct Begin {
-  std::uint64_t localsCount;
+  uint64_t localsCount;
 };
 
 // <... -> ...>
@@ -132,16 +139,11 @@ struct RetV {};
 // <..., x -> ...>
 struct Drop {};
 
-// <..., x -> ..., x, x>
-struct Dup {};
-
-// <..., x, y -> ..., y, x>
-struct Swap {};
-
 // <... -> ..., value>
 // 1 imm (value)
 struct Const {
-  std::uint64_t value;
+  uint64_t value;
+  bool isFloat = false;
 };
 
 // <..., arrayRef, index -> ..., value>
@@ -170,9 +172,8 @@ using Instruction =
                  BinopFSub, BinopFMul, BinopFEq, BinopFNe, BinopFDiv, BinopFlt,
                  BinopFle, BinopFgt, BinopFge, LdGlo, LdLoc, StGlo, StLoc, Jmp,
                  CjmpZ, CjmpNz, Label, Not, BitNot, Neg, FNeg, Call, Begin, Ret,
-                 RetV, Drop, Dup, Swap, Const, Elem, Sta, Array, Linear2Rgb,
-                 Rgb2Linear, I2F, Ui2F, Dummy>;
-}  // namespace bc
+                 RetV, Drop, Const, Elem, Sta, Array, Linear2Rgb, Rgb2Linear,
+                 I2F, Ui2F, Dummy>;
 
 class Printer {
   static constexpr std::size_t kMnemonicWidth = 12;
@@ -180,21 +181,21 @@ class Printer {
 
   std::stringstream ss_;
 
-  void emit(std::string_view name) { ss_ << "  " << name << '\n'; }
+  void emit(string_view name) { ss_ << "  " << name << '\n'; }
 
   template <typename T>
-  void emit(std::string_view name, T imm) {
+  void emit(string_view name, T imm) {
     ss_ << "  " << std::left << std::setw(kMnemonicWidth) << name << imm
         << '\n';
   }
 
   template <typename T1, typename T2>
-  void emit(std::string_view name, T1 imm1, T2 imm2) {
+  void emit(string_view name, T1 imm1, T2 imm2) {
     ss_ << "  " << std::left << std::setw(kMnemonicWidth) << name << imm1
         << ", " << imm2 << '\n';
   }
 
-  void emitJump(std::string_view name, std::string_view target) {
+  void emitJump(string_view name, std::string_view target) {
     if (target.size() > kMaxAlignedOperand)
       ss_ << "  " << name << ' ' << target << '\n';
     else
@@ -203,7 +204,7 @@ class Printer {
   }
 
  public:
-  std::string print(std::span<const bc::Instruction> code) {
+  string print(std::span<const bc::Instruction> code) {
     ss_.str("");
     ss_.clear();
     for (const auto& instr : code) std::visit(*this, instr);
@@ -268,8 +269,6 @@ class Printer {
   void operator()(const bc::Ret&) { emit("RET"); }
   void operator()(const bc::RetV&) { emit("RETV"); }
   void operator()(const bc::Drop&) { emit("DROP"); }
-  void operator()(const bc::Dup&) { emit("DUP"); }
-  void operator()(const bc::Swap&) { emit("SWAP"); }
   void operator()(const bc::Const& i) { emit("CONST", i.value); }
   void operator()(const bc::Elem&) { emit("ELEM"); }
   void operator()(const bc::Sta&) { emit("STA"); }
@@ -278,3 +277,9 @@ class Printer {
   void operator()(const bc::Rgb2Linear&) { emit("RGB2LINEAR"); }
   void operator()(const bc::Dummy&) {}
 };
+
+struct Bytecode {
+  std::vector<std::vector<Instruction>> code;
+};
+
+}  // namespace bc

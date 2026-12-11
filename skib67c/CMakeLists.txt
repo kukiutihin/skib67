@@ -6,7 +6,7 @@ target_include_directories(skibc_core
 
 target_link_libraries(skibc_core 
   INTERFACE sim
-  INTERFACE skibasm_lib
+  INTERFACE skibasm
 )
 
 add_executable(skibc

@@ -59,7 +59,7 @@ int main(int argc, char* argv[]) {
       auto bytecode = bcgen.compile(*res);
 
       if (config.bytecodeDump) {
-        Printer printer;
+        bc::Printer printer;
         std::stringstream s;
         for (const auto& func : bytecode.code) s << printer.print(func);
         auto outName = std::format(
@@ -68,8 +68,16 @@ int main(int argc, char* argv[]) {
         writeToFile(outPath.string(), s.str());
       }
 
-      // SkibasmGenerator asmgen;
-      // auto skibasm = asmgen.generate(bytecode);
+      asmgen::SkibasmGenerator asmgen;
+      auto skibasm = asmgen.generate(bytecode);
+
+      if (config.skibasm) {
+        isa::Printer printer;
+        auto outName = std::format(
+            "{}.s", std::filesystem::path{config.path}.stem().string());
+        auto outPath = std::filesystem::current_path() / outName;
+        writeToFile(outPath.string(), printer.print(skibasm.code));
+      }
     }
 
   } catch (const std::exception& err) {

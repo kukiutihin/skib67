@@ -23,6 +23,12 @@ constexpr std::string_view helpMsg =
 static inline Config readConfig(int argc, char* argv[]) {
   Config config{};
   if (argc < 2) throw std::runtime_error("incorrect usage, try to call --help");
+
+  if (std::string_view(argv[1]) == "--help") {
+    config.help = true;
+    return config;
+  }
+
   config.path = argv[1];
 
   for (std::size_t i = 2; i < argc; i++) {
