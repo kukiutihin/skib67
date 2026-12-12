@@ -97,7 +97,7 @@ The SkibASM abstract machine consists of a flat register file and a single byte-
 #spec-table(
   cols: (18%, 24%, 58%),
   headers: ("Operand", "Syntax", "Description"),
-  (nt("Reg"), mono("r0, r1, ..., r16"), [64-bit register.]),
+  (nt("Reg"), mono("r0, r1, ..., r15"), [64-bit register.]),
   (nt("Rel"), mono("(addr)"), [64-bit word at `base + addr` in global memory, `base` is a frame begin address.]),
   (nt("Mem"), mono("[addr]"), [64-bit word at absolute byte address `addr` in global memory.]),
   (nt("Imm"), mono("val"), [64-bit integer or IEEE-754 float immediate.]),
