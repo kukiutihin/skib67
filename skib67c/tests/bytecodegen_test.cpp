@@ -11,7 +11,7 @@
 #include <vector>
 
 #include "parser.h"
-#include "skibytecode.h"
+#include "skibytecode.hpp"
 #include "typechecker.h"
 
 namespace {

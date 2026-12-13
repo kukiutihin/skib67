@@ -29,9 +29,16 @@ if(APPLE AND NOT DEFINED LLVM_DIR)
 endif()
 
 find_package(LLVM REQUIRED CONFIG)
+
+include_directories(${LLVM_INCLUDE_DIRS})
+add_definitions(${LLVM_DEFINITIONS})
+llvm_map_components_to_libnames(llvm_libs support core irreader mcjit)
+
+
 find_package(SDL2 REQUIRED)
 
 add_subdirectory(app)
 add_subdirectory(asm)
+add_subdirectory(bytecode)
 add_subdirectory(skib67c)
 add_subdirectory(sim)

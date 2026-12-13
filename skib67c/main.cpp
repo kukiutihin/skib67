@@ -12,9 +12,10 @@
 #include "bytecodegen.h"
 #include "config.h"
 #include "interpreter.h"
+#include "llvmgen.h"
 #include "parser.h"
 #include "skibasmgen.h"
-#include "skibytecode.h"
+#include "skibytecode.hpp"
 #include "typechecker.h"
 
 void writeToFile(std::string_view path, std::string_view content) {
@@ -40,13 +41,14 @@ int main(int argc, char* argv[]) {
     Parser parser;
     TypeChecker checker;
 
-    auto res = parser.parse(config.path).and_then([&](Program&& program) {
-      return checker.check(program).transform(
-          [&] { return std::move(program); });
-    });
+    auto res =
+        parser.parse(config.path.string()).and_then([&](Program&& program) {
+          return checker.check(program).transform(
+              [&] { return std::move(program); });
+        });
 
     if (!res) {
-      std::println(stderr, "{}", errsToString(config.path.data(), res.error()));
+      std::println(stderr, "{}", errsToString(config.path, res.error()));
       return EXIT_FAILURE;
     }
 
@@ -73,11 +75,15 @@ int main(int argc, char* argv[]) {
 
       if (config.skibasm) {
         isa::Printer printer;
-        auto outName = std::format(
-            "{}.s", std::filesystem::path{config.path}.stem().string());
+        auto outName = std::format("{}.s", config.path.stem().string());
         auto outPath = std::filesystem::current_path() / outName;
         writeToFile(outPath.string(), printer.print(skibasm.code));
       }
+
+      auto outName = std::format("{}.ll", config.path.stem().string());
+      auto outPath = std::filesystem::current_path() / outName;
+      sll::IRGenerator irgen(outPath);
+      irgen.printIR(skibasm);
     }
 
   } catch (const std::exception& err) {

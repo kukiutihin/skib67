@@ -1,5 +1,6 @@
 #pragma once
 
+#include <filesystem>
 #include <format>
 #include <stdexcept>
 #include <string_view>
@@ -9,7 +10,7 @@ struct Config {
   bool bytecodeDump = false;
   bool help = false;
   bool skibasm = false;
-  std::string_view path;
+  std::filesystem::path path;
 };
 
 constexpr std::string_view helpMsg =

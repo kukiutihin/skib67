@@ -13,7 +13,7 @@
 #include <vector>
 
 #include "isa.hpp"
-#include "skibytecode.h"
+#include "skibytecode.hpp"
 
 using std::size_t;
 using std::uint64_t;

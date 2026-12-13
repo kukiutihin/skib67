@@ -5,7 +5,9 @@ target_include_directories(skibc_core
 )
 
 target_link_libraries(skibc_core 
+  INTERFACE ${llvm_libs}
   INTERFACE sim
+  INTERFACE skibytecode
   INTERFACE skibasm
 )
 

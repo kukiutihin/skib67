@@ -13,7 +13,7 @@
 #include <vector>
 
 #include "ast.h"
-#include "skibytecode.h"
+#include "skibytecode.hpp"
 #include "typechecker.h"
 
 using std::size_t;

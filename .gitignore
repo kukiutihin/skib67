@@ -9,6 +9,7 @@ example
 !Makefile
 
 *.ll
+!app/app.ll
 log.txt
 
 *.o
