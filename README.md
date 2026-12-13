@@ -45,6 +45,16 @@ Compile a `.skib67` file into a native executable:
 make compile SRC=app/app.skib67
 ```
 
+### Tests
+
+The test suite lives in `skib67c/tests/` and includes both Catch2 unit tests (parser, typechecker, bytecode generator) and end-to-end integration tests.
+
+Run all unit and integration tests via `ctest`:
+
+```bash
+ctest --test-dir build --output-on-failure
+```
+
 ## Example App
 
 A complete graphical application written in skib is located in `app/`. Along with the original source (`app.skib67`), the directory includes its intermediate compilation outputs — bytecode (`app_bc.txt`), SkibASM (`app.s`), and LLVM IR (`.ll`) — so you can inspect every stage of the pipeline.
